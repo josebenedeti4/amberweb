@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear cuenta · AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg:        #0f0f14;
+            --card:      #18181f;
+            --border:    #2a2a38;
+            --accent:    #a259ff;
+            --accent2:   #ff6b6b;
+            --green:     #3ecf6b;
+            --text:      #e8e8f0;
+            --muted:     #7a7a99;
+            --radius:    12px;
+            --radius-sm: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 20% 20%, rgba(162,89,255,.07) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 80%, rgba(255,107,107,.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .register-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        /* ── Branding ── */
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .brand-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, rgba(162,89,255,.2), rgba(255,107,107,.15));
+            border: 1px solid rgba(162,89,255,.3);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 14px;
+        }
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .brand-sub { font-size: .82rem; color: var(--muted); }
+
+        /* ── Card ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+        }
+        .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+        .card-sub   { font-size: .82rem; color: var(--muted); margin-bottom: 24px; }
+
+        /* ── Error flash ── */
+        .flash-error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,107,107,.1);
+            border: 1px solid rgba(255,107,107,.3);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: .84rem;
+            color: var(--accent2);
+            margin-bottom: 20px;
+            animation: fadeIn .3s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+
+        /* ── Fields ── */
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block;
+            font-size: .75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 6px;
+        }
+        .field-input { position: relative; }
+        .field-input .fi-icon {
+            position: absolute;
+            left: 12px; top: 50%;
+            transform: translateY(-50%);
+            font-size: .95rem;
+            pointer-events: none;
+        }
+        .field-input input,
+        .field-input select {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .88rem;
+            padding: 11px 14px 11px 38px;
+            outline: none;
+            transition: border-color .18s;
+            appearance: none;
+        }
+        .field-input input::placeholder { color: var(--muted); }
+        .field-input input:focus,
+        .field-input select:focus { border-color: var(--accent); }
+
+        /* Icono select derecha */
+        .field-input .sel-arrow {
+            position: absolute;
+            right: 12px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: .75rem;
+            pointer-events: none;
+        }
+
+        /* Toggle password */
+        .toggle-pass {
+            position: absolute;
+            right: 12px; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: .9rem;
+            transition: color .15s;
+        }
+        .toggle-pass:hover { color: var(--accent); }
+
+        /* ── Divisor sección ── */
+        .section-label {
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--accent);
+            font-weight: 700;
+            margin: 20px 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Botón ── */
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--accent), #7b2fff);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: .95rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: .03em;
+            transition: opacity .2s, transform .1s;
+            margin-top: 4px;
+        }
+        .btn-register:hover  { opacity: .88; }
+        .btn-register:active { transform: scale(.98); }
+
+        /* ── Divider ── */
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 18px 0;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: var(--border);
+        }
+        .divider span { font-size: .75rem; color: var(--muted); white-space: nowrap; }
+
+        .btn-login {
+            display: block; width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all .18s;
+        }
+        .btn-login:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(162,89,255,.06);
+        }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: .75rem;
+            color: var(--muted);
+        }
+        .footer a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="register-wrap">
+
+    <!-- Branding -->
+    <div class="brand">
+        <div class="brand-icon">🧠</div>
+        <div class="brand-name">AmberWeb</div>
+        <div class="brand-sub">Tu asistente de IA personal</div>
+    </div>
+
+    <!-- Card -->
+    <div class="card">
+        <div class="card-title">Crea tu cuenta</div>
+        <div class="card-sub">Empieza a usar Amber gratis</div>
+
+        {% if error %}
+        <div class="flash-error">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" id="regForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <!-- Acceso -->
+            <div class="field">
+                <label for="usuario">Usuario</label>
+                <div class="field-input">
+                    <span class="fi-icon">👤</span>
+                    <input type="text" id="usuario" name="usuario"
+                           placeholder="Elige un nombre de usuario"
+                           autocomplete="username" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="password">Contraseña</label>
+                <div class="field-input">
+                    <span class="fi-icon">🔒</span>
+                    <input type="password" id="password" name="password"
+                           placeholder="Mínimo 6 caracteres"
+                           autocomplete="new-password" required>
+                    <button type="button" class="toggle-pass" id="togglePass">👁</button>
+                </div>
+            </div>
+
+            <!-- Recuperación -->
+            <div class="section-label">Recuperación de cuenta</div>
+
+            <div class="field">
+                <label for="pregunta">Pregunta de seguridad</label>
+                <div class="field-input">
+                    <span class="fi-icon">❓</span>
+                    <select id="pregunta" name="pregunta" required>
+                        <option value="">Selecciona una pregunta…</option>
+                        <option value="Nombre de tu mascota">Nombre de tu mascota</option>
+                        <option value="Color favorito">Color favorito</option>
+                        <option value="Ciudad donde naciste">Ciudad donde naciste</option>
+                        <option value="Nombre de tu mejor amigo">Nombre de tu mejor amigo</option>
+                        <option value="Comida favorita">Comida favorita</option>
+                    </select>
+                    <span class="sel-arrow">▾</span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="respuesta">Tu respuesta</label>
+                <div class="field-input">
+                    <span class="fi-icon">✍️</span>
+                    <input type="text" id="respuesta" name="respuesta"
+                           placeholder="Respuesta de seguridad"
+                           autocomplete="off" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register">🚀 Crear cuenta</button>
+        </form>
+
+        <div class="divider"><span>¿Ya tienes cuenta?</span></div>
+        <a href="/login" class="btn-login">🔓 Iniciar sesión</a>
+    </div>
+
+    <div class="footer">
+        AmberWeb · Creado por Yaw · <a href="/menu">Inicio</a>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('togglePass').addEventListener('click', function() {
+        const input = document.getElementById('password');
+        const isPass = input.type === 'password';
+        input.type = isPass ? 'text' : 'password';
+        this.textContent = isPass ? '🙈' : '👁';
+    });
+</script>
+</body>
+</html>

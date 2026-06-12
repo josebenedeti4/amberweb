@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usuario {{ u.username }} · Admin · AmberWeb</title>
+<style>
+:root{--bg:#0f0f14;--card:#18181f;--border:#2a2a38;--accent:#a259ff;--accent2:#ff6b6b;--green:#3ecf6b;--yellow:#f5c518;--text:#e8e8f0;--muted:#7a7a99;--radius:12px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+.nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto;height:52px;position:sticky;top:0;z-index:50}
+.nav a{text-decoration:none;color:var(--muted);font-size:.85rem;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:all .18s}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.nav a.active{color:var(--yellow);background:rgba(245,197,24,.12)}
+.nav .spacer{flex:1}
+.nav .logout{color:var(--accent2);border:1px solid rgba(255,107,107,.25)}
+.wrap{max-width:700px;margin:0 auto;padding:32px 16px 64px}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:.85rem;margin-bottom:20px;transition:color .15s}
+.back-link:hover{color:var(--accent)}
+.page-header h1{font-size:1.4rem;font-weight:700;background:linear-gradient(90deg,var(--yellow),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.page-header p{color:var(--muted);font-size:.88rem;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px}
+.card-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--yellow);font-weight:600;margin-bottom:16px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:var(--muted)}
+.info-row .val{font-weight:600;color:var(--text)}
+.info-row .val.accent{color:var(--accent)}
+.info-row .val.green{color:var(--green)}
+.info-row .val.red{color:var(--accent2)}
+.flash-ok{background:rgba(62,207,107,.1);border:1px solid rgba(62,207,107,.35);border-radius:var(--radius-sm);padding:12px 16px;font-size:.88rem;color:var(--green);margin-bottom:16px}
+.flash-err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:var(--radius-sm);padding:12px 16px;font-size:.88rem;color:var(--accent2);margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:.9rem;padding:10px 14px;outline:none;transition:border-color .18s}
+.field input:focus{border-color:var(--yellow)}
+.btn{padding:10px 20px;border:none;border-radius:var(--radius-sm);font-size:.85rem;font-weight:700;cursor:pointer;transition:all .18s}
+.btn-yellow{background:var(--yellow);color:#000}
+.btn-yellow:hover{opacity:.9}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{opacity:.9}
+.btn-danger{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:var(--accent2);cursor:pointer;padding:10px 20px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:700;transition:all .18s}
+.btn-danger:hover{background:rgba(255,107,107,.25)}
+.mem-item{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:8px 12px;font-size:.82rem;margin-bottom:6px;line-height:1.4}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/admin">🔧 Admin</a>
+  <a href="/admin/config">⚙️ Config</a>
+  <a href="/admin/logs">📋 Logs</a>
+  <div class="spacer"></div>
+  <a href="/menu">🏠 Menú</a>
+  <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="wrap">
+  <a href="/admin" class="back-link">← Volver al panel</a>
+
+  <div class="page-header">
+    <h1>👤 {{ u.username }}</h1>
+    <p>Gestión del usuario — panel de administrador</p>
+  </div>
+
+  {% if request.args.get('ok') %}
+  <div class="flash-ok">✅ {{ request.args.get('ok')|replace('_',' ') }}</div>
+  {% endif %}
+  {% if request.args.get('error') %}
+  <div class="flash-err">⚠️ {{ request.args.get('error')|replace('_',' ') }}</div>
+  {% endif %}
+
+  <!-- Info del usuario -->
+  <div class="card">
+    <div class="card-title">🪪 Información de cuenta</div>
+    <div class="info-row"><span class="lbl">Usuario</span><span class="val accent">{{ u.username }}</span></div>
+    <div class="info-row"><span class="lbl">Creado</span><span class="val">{{ u.creado[:10] if u.creado else '—' }}</span></div>
+    <div class="info-row"><span class="lbl">Último acceso</span><span class="val">{{ u.ultimo_acceso or '—' }}</span></div>
+    <div class="info-row"><span class="lbl">Intentos fallidos</span><span class="val {% if u.intentos >= 3 %}red{% else %}green{% endif %}">{{ u.intentos or 0 }}</span></div>
+    <div class="info-row"><span class="lbl">Pregunta seguridad</span><span class="val">{{ u.pregunta or '—' }}</span></div>
+    <div class="info-row"><span class="lbl">Admin</span><span class="val {% if u.es_admin %}yellow{% endif %}">{{ '👑 Sí' if u.es_admin else 'No' }}</span></div>
+  </div>
+
+  <!-- Stats de mensajes -->
+  <div class="card">
+    <div class="card-title">📊 Estadísticas</div>
+    <div class="info-row"><span class="lbl">Total mensajes</span><span class="val accent">{{ counts.total }}</span></div>
+    <div class="info-row"><span class="lbl">Mensajes usuario</span><span class="val">{{ counts.usuario }}</span></div>
+    <div class="info-row"><span class="lbl">Respuestas Amber</span><span class="val">{{ counts.amber }}</span></div>
+    <div class="info-row"><span class="lbl">Recuerdos guardados</span><span class="val">{{ recuerdos|length }}</span></div>
+    <div class="info-row"><span class="lbl">Modelo IA</span><span class="val">{{ config.modelo }}</span></div>
+    <div class="info-row"><span class="lbl">Personalidad</span><span class="val" style="max-width:300px;text-align:right;word-break:break-word">{{ config.personalidad[:60] }}{% if config.personalidad|length > 60 %}…{% endif %}</span></div>
+  </div>
+
+  <!-- Acciones rápidas -->
+  <div class="card">
+    <div class="card-title">⚡ Acciones</div>
+    <div class="actions-row">
+      <form method="POST" action="/admin/usuario/{{ u.username }}/desbloquear">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-green">🔓 Desbloquear cuenta</button>
+      </form>
+      <form method="POST" action="/admin/usuario/{{ u.username }}/limpiar_chat">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn" style="background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:#38bdf8">🗑 Limpiar chat</button>
+      </form>
+      {% if u.username != usuario %}
+      <form method="POST" action="/admin/usuario/{{ u.username }}/borrar"
+            onsubmit="return confirm('¿Eliminar al usuario {{ u.username }} y TODOS sus datos? Esta acción es irreversible.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn-danger">🗑 Eliminar usuario</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Resetear contraseña -->
+  <div class="card">
+    <div class="card-title">🔑 Resetear contraseña</div>
+    <form method="POST" action="/admin/usuario/{{ u.username }}/resetpass">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label>Nueva contraseña (mínimo 6 caracteres)</label>
+        <input type="password" name="nueva_pass" placeholder="Nueva contraseña segura" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-yellow">🔑 Cambiar contraseña</button>
+    </form>
+  </div>
+
+  <!-- Últimos recuerdos -->
+  {% if recuerdos %}
+  <div class="card">
+    <div class="card-title">🧠 Recuerdos guardados</div>
+    {% for r in recuerdos[:10] %}
+    <div class="mem-item">{{ r }}</div>
+    {% endfor %}
+    {% if recuerdos|length > 10 %}
+    <p style="font-size:.78rem;color:var(--muted);margin-top:8px">… y {{ recuerdos|length - 10 }} más.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+</body>
+</html>

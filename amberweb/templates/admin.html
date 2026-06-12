@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · AmberWeb</title>
+<style>
+:root{--bg:#0f0f14;--card:#18181f;--border:#2a2a38;--accent:#a259ff;--accent2:#ff6b6b;--green:#3ecf6b;--yellow:#f5c518;--cyan:#38bdf8;--text:#e8e8f0;--muted:#7a7a99;--radius:12px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+.nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto;height:52px;position:sticky;top:0;z-index:50}
+.nav a{text-decoration:none;color:var(--muted);font-size:.85rem;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:all .18s}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.nav a.active{color:var(--yellow);background:rgba(245,197,24,.12)}
+.nav .spacer{flex:1}
+.nav .logout{color:var(--accent2);border:1px solid rgba(255,107,107,.25)}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+.page-header{margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.page-header h1{font-size:1.5rem;font-weight:700;background:linear-gradient(90deg,var(--yellow),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.page-header p{color:var(--muted);font-size:.88rem}
+.admin-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,197,24,.1);border:1px solid rgba(245,197,24,.3);border-radius:20px;padding:5px 14px;font-size:.8rem;color:var(--yellow);font-weight:600}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.stat-card .s-icon{font-size:1.4rem;margin-bottom:8px}
+.stat-card .s-val{font-size:1.8rem;font-weight:700;color:var(--yellow);line-height:1;margin-bottom:4px}
+.stat-card .s-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.quick-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.qb{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;text-decoration:none;transition:all .18s;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.qb:hover{border-color:var(--yellow);background:rgba(245,197,24,.07);color:var(--yellow)}
+.qb.danger{border-color:rgba(255,107,107,.3);color:var(--accent2)}
+.qb.danger:hover{background:rgba(255,107,107,.08)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--yellow);font-weight:600;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;font-size:.85rem;border-bottom:1px solid rgba(42,42,56,.5)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:20px}
+.badge-admin{background:rgba(245,197,24,.12);border:1px solid rgba(245,197,24,.3);color:var(--yellow)}
+.badge-user{background:rgba(162,89,255,.1);border:1px solid rgba(162,89,255,.25);color:var(--accent)}
+.badge-blocked{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);color:var(--accent2)}
+.action-link{font-size:.78rem;color:var(--accent);text-decoration:none;padding:3px 10px;border:1px solid rgba(162,89,255,.25);border-radius:6px;transition:all .15s}
+.action-link:hover{background:rgba(162,89,255,.1)}
+.logs-list{max-height:240px;overflow-y:auto;font-family:'Courier New',monospace;font-size:.72rem;line-height:1.6;color:var(--muted);scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.log-line{padding:2px 0;border-bottom:1px solid rgba(42,42,56,.3)}
+.log-line.err{color:#ff9a9a}
+.flash-ok{display:flex;align-items:center;gap:8px;background:rgba(62,207,107,.1);border:1px solid rgba(62,207,107,.35);border-radius:var(--radius-sm);padding:12px 16px;font-size:.88rem;color:var(--green);margin-bottom:20px}
+.flash-err{display:flex;align-items:center;gap:8px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:var(--radius-sm);padding:12px 16px;font-size:.88rem;color:var(--accent2);margin-bottom:20px}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/menu">🏠 Inicio</a>
+  <a href="/chat">💬 Chat</a>
+  <a href="/admin" class="active">🔧 Admin</a>
+  <a href="/admin/config">⚙️ Config global</a>
+  <a href="/admin/logs">📋 Logs</a>
+  <div class="spacer"></div>
+  <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="wrap">
+  <div class="page-header">
+    <div>
+      <h1>🔧 Panel de Administración</h1>
+      <p>Control total de AmberWeb — acceso exclusivo</p>
+    </div>
+    <span class="admin-badge">👑 {{ stats.admin_user }}</span>
+  </div>
+
+  {% if request.args.get('ok') %}
+  <div class="flash-ok">✅ {{ request.args.get('ok')|replace('_',' ') }}</div>
+  {% endif %}
+  {% if request.args.get('error') %}
+  <div class="flash-err">⚠️ {{ request.args.get('error')|replace('_',' ') }}</div>
+  {% endif %}
+
+  <!-- Stats globales -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="s-icon">👤</div>
+      <div class="s-val">{{ stats.total_usuarios }}</div>
+      <div class="s-label">Usuarios</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon">💬</div>
+      <div class="s-val">{{ stats.total_mensajes }}</div>
+      <div class="s-label">Mensajes totales</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon">🧠</div>
+      <div class="s-val">{{ stats.total_recuerdos }}</div>
+      <div class="s-label">Recuerdos guardados</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-icon">⏱</div>
+      <div class="s-val" style="font-size:1.1rem">{{ stats.uptime }}</div>
+      <div class="s-label">Uptime</div>
+    </div>
+  </div>
+
+  <!-- Acciones rápidas -->
+  <div class="quick-btns">
+    <a href="/admin/config" class="qb">⚙️ Config global</a>
+    <a href="/admin/logs"   class="qb">📋 Ver logs</a>
+    <a href="/menu"         class="qb">🏠 Ir al menú</a>
+    <a href="/chat"         class="qb">💬 Chat</a>
+  </div>
+
+  <!-- Tabla de usuarios -->
+  <div class="card">
+    <div class="card-title">👤 Usuarios registrados</div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Creado</th>
+          <th>Último acceso</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>
+            <strong>{{ u.username }}</strong>
+            {% if u.es_admin %}<span class="badge badge-admin">👑 Admin</span>{% endif %}
+          </td>
+          <td style="color:var(--muted)">{{ u.creado[:10] if u.creado else '—' }}</td>
+          <td style="color:var(--muted)">{{ u.ultimo_acceso or '—' }}</td>
+          <td>
+            {% if u.intentos >= 3 %}
+              <span class="badge badge-blocked">🔒 Bloqueado</span>
+            {% else %}
+              <span class="badge badge-user">✓ Activo</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/admin/usuario/{{ u.username }}" class="action-link">Ver / Editar</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Logs recientes -->
+  <div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+      <span>📋 Logs recientes</span>
+      <a href="/admin/logs" style="font-size:.75rem;color:var(--accent);text-decoration:none">Ver todos →</a>
+    </div>
+    <div class="logs-list">
+      {% if logs %}
+        {% for line in logs[:15] %}
+        <div class="log-line {% if 'ERROR' in line %}err{% endif %}">{{ line }}</div>
+        {% endfor %}
+      {% else %}
+        <div style="color:var(--muted);padding:16px 0;text-align:center">Sin errores registrados 🎉</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería · AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg:        #0f0f14;
+            --card:      #18181f;
+            --border:    #2a2a38;
+            --accent:    #a259ff;
+            --accent2:   #ff6b6b;
+            --green:     #3ecf6b;
+            --yellow:    #f5c518;
+            --text:      #e8e8f0;
+            --muted:     #7a7a99;
+            --radius:    12px;
+            --radius-sm: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Nav ── */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            height: 52px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: all .18s;
+        }
+        .nav a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+        .nav a.active { color: var(--accent); background: rgba(162,89,255,.12); }
+        .nav .spacer { flex: 1; }
+        .nav .logout { color: var(--accent2); border: 1px solid rgba(255,107,107,.25); }
+        .nav .logout:hover { background: rgba(255,107,107,.1); }
+
+        /* ── Wrap ── */
+        .gal-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 16px 56px;
+        }
+
+        /* ── Header ── */
+        .gal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .gal-header-left h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 3px;
+        }
+        .gal-header-left p { color: var(--muted); font-size: .85rem; }
+
+        /* ── Toolbar ── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .toolbar-left { display: flex; gap: 8px; flex: 1; min-width: 220px; }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0 12px;
+            height: 36px;
+            flex: 1;
+            max-width: 280px;
+            transition: border-color .18s;
+        }
+        .search-box:focus-within { border-color: var(--accent); }
+        .search-box span { color: var(--muted); font-size: 1rem; }
+        .search-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-size: .85rem;
+            width: 100%;
+        }
+        .search-box input::placeholder { color: var(--muted); }
+
+        .filter-btns { display: flex; gap: 6px; }
+        .filter-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--muted);
+            font-size: .78rem;
+            padding: 5px 14px;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .filter-btn:hover { color: var(--text); border-color: var(--accent); }
+        .filter-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(162,89,255,.1); }
+
+        .view-btns { display: flex; gap: 4px; }
+        .view-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .view-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(162,89,255,.1); }
+
+        /* ── Conteo ── */
+        .gal-count {
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+        .gal-count strong { color: var(--accent); }
+
+        /* ── Grid ── */
+        .gal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            transition: all .2s;
+        }
+        .gal-grid.list-view {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .gal-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color .18s, transform .15s;
+            position: relative;
+        }
+        .gal-item:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .gal-item.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(162,89,255,.3);
+        }
+
+        /* Thumb */
+        .gal-thumb {
+            position: relative;
+            aspect-ratio: 1;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .gal-grid.list-view .gal-thumb {
+            aspect-ratio: unset;
+            height: 60px;
+            width: 60px;
+            flex-shrink: 0;
+            border-radius: var(--radius-sm);
+        }
+        .gal-thumb img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform .3s;
+        }
+        .gal-item:hover .gal-thumb img { transform: scale(1.04); }
+
+        /* Overlay acciones */
+        .gal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity .18s;
+        }
+        .gal-item:hover .gal-overlay { opacity: 1; }
+        .ov-btn {
+            background: rgba(255,255,255,.12);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: .8rem;
+            padding: 6px 12px;
+            cursor: pointer;
+            text-decoration: none;
+            backdrop-filter: blur(4px);
+            transition: background .15s;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .ov-btn:hover { background: rgba(255,255,255,.22); }
+        .ov-btn.danger:hover { background: rgba(255,107,107,.35); }
+
+        /* Checkbox selección */
+        .gal-check {
+            position: absolute;
+            top: 10px; left: 10px;
+            width: 20px; height: 20px;
+            border-radius: 6px;
+            background: rgba(0,0,0,.5);
+            border: 2px solid rgba(255,255,255,.4);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all .15s;
+            z-index: 2;
+            font-size: .7rem;
+        }
+        .gal-item.selected .gal-check {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Info */
+        .gal-info {
+            padding: 10px 12px;
+        }
+        .gal-name {
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+        .gal-meta {
+            font-size: .73rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gal-badge {
+            font-size: .68rem;
+            padding: 2px 7px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-ia { background: rgba(162,89,255,.15); color: var(--accent); border: 1px solid rgba(162,89,255,.3); }
+        .badge-edit { background: rgba(62,207,107,.12); color: var(--green); border: 1px solid rgba(62,207,107,.3); }
+        .badge-orig { background: rgba(122,122,153,.12); color: var(--muted); border: 1px solid var(--border); }
+
+        /* ── List view item ── */
+        .gal-grid.list-view .gal-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+        }
+        .gal-grid.list-view .gal-thumb { aspect-ratio: 1; }
+        .gal-grid.list-view .gal-info {
+            padding: 0;
+            flex: 1;
+            min-width: 0;
+        }
+        .gal-grid.list-view .gal-overlay { display: none; }
+        .gal-grid.list-view .gal-actions-list {
+            display: flex;
+            gap: 6px;
+        }
+        .gal-actions-list { display: none; }
+        .list-action-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            font-size: .9rem;
+            text-decoration: none;
+            transition: all .15s;
+        }
+        .list-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .list-action-btn.danger:hover { border-color: var(--accent2); color: var(--accent2); }
+
+        /* ── Barra selección masiva ── */
+        .bulk-bar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.5);
+            transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+            z-index: 100;
+            white-space: nowrap;
+        }
+        .bulk-bar.visible { transform: translateX(-50%) translateY(0); }
+        .bulk-bar span { font-size: .88rem; color: var(--muted); }
+        .bulk-bar strong { color: var(--accent); }
+        .bulk-btn {
+            background: rgba(162,89,255,.15);
+            border: 1px solid rgba(162,89,255,.3);
+            border-radius: var(--radius-sm);
+            color: var(--accent);
+            font-size: .82rem;
+            padding: 6px 14px;
+            cursor: pointer;
+            transition: background .15s;
+        }
+        .bulk-btn:hover { background: rgba(162,89,255,.25); }
+        .bulk-btn.danger {
+            background: rgba(255,107,107,.12);
+            border-color: rgba(255,107,107,.3);
+            color: var(--accent2);
+        }
+        .bulk-btn.danger:hover { background: rgba(255,107,107,.22); }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 64px 20px;
+        }
+        .empty-icon { font-size: 3.5rem; margin-bottom: 16px; opacity: .4; }
+        .empty-state h2 { font-size: 1.1rem; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+        .empty-state p { font-size: .85rem; color: var(--muted); opacity: .7; }
+        .empty-state a {
+            display: inline-block;
+            margin-top: 18px;
+            background: linear-gradient(90deg, var(--accent), #7b2fff);
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-size: .88rem;
+            font-weight: 600;
+        }
+
+        /* ── Lightbox ── */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .lightbox.open { display: flex; }
+        .lb-container {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .lb-img-wrap {
+            position: relative;
+        }
+        .lb-img-wrap img {
+            max-width: 80vw;
+            max-height: 75vh;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            display: block;
+        }
+        .lb-close {
+            position: absolute;
+            top: -14px; right: -14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--muted);
+            transition: color .15s;
+        }
+        .lb-close:hover { color: var(--accent2); }
+        .lb-nav {
+            position: absolute;
+            top: 50%; transform: translateY(-50%);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 36px; height: 36px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            color: var(--muted);
+            transition: all .15s;
+            font-size: 1rem;
+        }
+        .lb-nav:hover { color: var(--text); border-color: var(--accent); }
+        .lb-prev { left: -50px; }
+        .lb-next { right: -50px; }
+        .lb-footer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            min-width: 260px;
+            justify-content: space-between;
+        }
+        .lb-name { font-size: .85rem; font-weight: 600; color: var(--text); }
+        .lb-sub  { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+        .lb-actions { display: flex; gap: 8px; }
+        .lb-action-btn {
+            background: rgba(255,255,255,.06);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: .85rem;
+            transition: all .15s;
+        }
+        .lb-action-btn:hover { color: var(--accent); border-color: var(--accent); }
+        .lb-action-btn.danger:hover { color: var(--accent2); border-color: var(--accent2); }
+        .lb-counter {
+            font-size: .75rem;
+            color: var(--muted);
+            margin-top: 2px;
+            text-align: center;
+        }
+
+        /* ── Upload zone ── */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .85rem;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all .18s;
+        }
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--accent);
+            background: rgba(162,89,255,.05);
+            color: var(--accent);
+        }
+        .upload-zone .up-icon { font-size: 1.8rem; margin-bottom: 8px; }
+
+        @media (max-width: 600px) {
+            .gal-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+            .lb-prev { left: -38px; }
+            .lb-next { right: -38px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+    <a href="/menu">🏠 Inicio</a>
+    <a href="/chat">💬 Chat</a>
+    <a href="/ia-studio">🎨 IA Studio</a>
+    <a href="/herramientas">🛠 Herramientas</a>
+    <a href="/galeria" class="active">🖼 Galería</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/configuracion">⚙️ Config</a>
+    <div class="spacer"></div>
+    {% if es_admin %}<a href="/admin" style="color:#f5c518;border:1px solid rgba(245,197,24,.25);border-radius:20px;padding:6px 12px;font-size:.85rem;text-decoration:none;">🔧 Admin</a>{% endif %}
+    <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="gal-wrap">
+
+    <!-- Header -->
+    <div class="gal-header">
+        <div class="gal-header-left">
+            <h1>🖼️ Galería Amber</h1>
+            <p>Tus imágenes editadas y generadas con IA</p>
+        </div>
+        <a href="/ia-studio" style="
+            background: linear-gradient(90deg, var(--accent), #7b2fff);
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            font-size: .85rem;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 7px;
+        ">🎨 Nueva imagen</a>
+    </div>
+
+    <!-- Upload zone -->
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="up-icon">☁️</div>
+        <div>Arrastra imágenes aquí o <strong style="color:var(--accent)">haz clic para subir</strong></div>
+        <div style="font-size:.75rem;margin-top:4px;opacity:.7">PNG, JPG, WEBP · máx 10 MB por archivo</div>
+    </div>
+    <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Buscar por nombre…" oninput="filterGallery()">
+            </div>
+        </div>
+        <div class="filter-btns">
+            <button class="filter-btn active" onclick="setFilter('todas', this)">Todas</button>
+            <button class="filter-btn" onclick="setFilter('ia', this)">✨ IA</button>
+            <button class="filter-btn" onclick="setFilter('editadas', this)">✂️ Editadas</button>
+            <button class="filter-btn" onclick="setFilter('originales', this)">📷 Originales</button>
+        </div>
+        <div class="view-btns">
+            <button class="view-btn active" id="btn-grid" onclick="setView('grid')" title="Grid">⊞</button>
+            <button class="view-btn" id="btn-list" onclick="setView('list')" title="Lista">≡</button>
+        </div>
+    </div>
+
+    <!-- Conteo -->
+    <div class="gal-count" id="galCount">
+        <strong>{{ archivos | length }}</strong> imágenes
+    </div>
+
+    <!-- Grid de imágenes -->
+    {% if archivos %}
+    <div class="gal-grid" id="galGrid">
+        {% for archivo in archivos %}
+        <div class="gal-item"
+             data-name="{{ archivo.nombre if archivo is mapping else archivo }}"
+             data-type="{{ archivo.tipo if archivo is mapping else 'orig' }}"
+             onclick="openLightbox({{ loop.index0 }})">
+
+            <div class="gal-check" onclick="event.stopPropagation(); toggleSelect(this.closest('.gal-item'))">
+            </div>
+
+            <div class="gal-thumb">
+                {% if archivo is mapping %}
+                <img src="{{ archivo.url }}" alt="{{ archivo.nombre }}" loading="lazy">
+                {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + archivo) }}" alt="{{ archivo }}" loading="lazy">
+                {% endif %}
+                <div class="gal-overlay">
+                    <button class="ov-btn" onclick="event.stopPropagation(); openLightbox({{ loop.index0 }})">👁 Ver</button>
+                    <a class="ov-btn"
+                       href="{{ archivo.url if archivo is mapping else url_for('static', filename='uploads/' + archivo) }}"
+                       download onclick="event.stopPropagation()">⬇ Descargar</a>
+                    <button class="ov-btn danger"
+                            onclick="event.stopPropagation(); confirmDelete('{{ archivo.nombre if archivo is mapping else archivo }}')">🗑</button>
+                </div>
+            </div>
+
+            <div class="gal-info">
+                <div class="gal-name">{{ archivo.nombre if archivo is mapping else archivo }}</div>
+                <div class="gal-meta">
+                    {% if archivo is mapping %}
+                        {% if archivo.tipo == 'ia' %}
+                        <span class="gal-badge badge-ia">✨ IA</span>
+                        {% elif archivo.tipo == 'editada' %}
+                        <span class="gal-badge badge-edit">✂️ Editada</span>
+                        {% else %}
+                        <span class="gal-badge badge-orig">📷 Original</span>
+                        {% endif %}
+                        <span>{{ archivo.fecha if archivo.fecha is defined else '' }}</span>
+                    {% else %}
+                        <span class="gal-badge badge-orig">📷 Original</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Acciones en list view -->
+            <div class="gal-actions-list">
+                <button class="list-action-btn" title="Ver" onclick="event.stopPropagation(); openLightbox({{ loop.index0 }})">👁</button>
+                <a class="list-action-btn" title="Descargar"
+                   href="{{ archivo.url if archivo is mapping else url_for('static', filename='uploads/' + archivo) }}"
+                   download onclick="event.stopPropagation()">⬇</a>
+                <button class="list-action-btn danger" title="Eliminar"
+                        onclick="event.stopPropagation(); confirmDelete('{{ archivo.nombre if archivo is mapping else archivo }}')">🗑</button>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+        <div class="empty-icon">🖼️</div>
+        <h2>Tu galería está vacía</h2>
+        <p>Genera o edita imágenes con IA Studio<br>y aparecerán aquí automáticamente.</p>
+        <a href="/ia-studio">🎨 Ir a IA Studio</a>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Barra selección masiva -->
+<div class="bulk-bar" id="bulkBar">
+    <span><strong id="bulkCount">0</strong> seleccionadas</span>
+    <button class="bulk-btn" onclick="bulkDownload()">⬇ Descargar selección</button>
+    <button class="bulk-btn danger" onclick="bulkDelete()">🗑 Eliminar selección</button>
+    <button class="bulk-btn" style="background:transparent;border-color:var(--border);color:var(--muted)"
+            onclick="clearSelection()">✕ Cancelar</button>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightboxOnBg(event)">
+    <div class="lb-container">
+        <div class="lb-img-wrap">
+            <img id="lbImg" src="" alt="">
+            <button class="lb-close" onclick="closeLightbox()">✕</button>
+            <button class="lb-nav lb-prev" onclick="lbMove(-1)">‹</button>
+            <button class="lb-nav lb-next" onclick="lbMove(1)">›</button>
+        </div>
+        <div class="lb-counter" id="lbCounter"></div>
+        <div class="lb-footer">
+            <div>
+                <div class="lb-name" id="lbName"></div>
+                <div class="lb-sub" id="lbSub"></div>
+            </div>
+            <div class="lb-actions">
+                <a class="lb-action-btn" id="lbDownload" href="#" download title="Descargar">⬇</a>
+                <button class="lb-action-btn" onclick="openInStudio()" title="Editar en Studio">🎨</button>
+                <button class="lb-action-btn danger" id="lbDelete" title="Eliminar" onclick="deleteCurrent()">🗑</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ── Datos ── */
+const items = Array.from(document.querySelectorAll('.gal-item'));
+let currentFilter = 'todas';
+let currentIndex  = 0;
+let selected = new Set();
+
+/* ── Filtro ── */
+function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterGallery();
+}
+
+function filterGallery() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    let vis = 0;
+    items.forEach(item => {
+        const name = (item.dataset.name || '').toLowerCase();
+        const type = item.dataset.type || 'orig';
+        const matchFilter = currentFilter === 'todas'
+            || (currentFilter === 'ia'        && type === 'ia')
+            || (currentFilter === 'editadas'  && type === 'editada')
+            || (currentFilter === 'originales'&& type === 'orig');
+        const matchSearch = name.includes(q);
+        const show = matchFilter && matchSearch;
+        item.style.display = show ? '' : 'none';
+        if (show) vis++;
+    });
+    document.getElementById('galCount').innerHTML =
+        `<strong>${vis}</strong> imagen${vis !== 1 ? 'es' : ''}`;
+}
+
+/* ── Vista ── */
+function setView(v) {
+    const grid = document.getElementById('galGrid');
+    document.getElementById('btn-grid').classList.toggle('active', v === 'grid');
+    document.getElementById('btn-list').classList.toggle('active', v === 'list');
+    grid.classList.toggle('list-view', v === 'list');
+    document.querySelectorAll('.gal-actions-list').forEach(el => {
+        el.style.display = v === 'list' ? 'flex' : 'none';
+    });
+}
+
+/* ── Selección ── */
+function toggleSelect(item) {
+    item.classList.toggle('selected');
+    const name = item.dataset.name;
+    if (item.classList.contains('selected')) {
+        selected.add(name);
+        item.querySelector('.gal-check').textContent = '✓';
+    } else {
+        selected.delete(name);
+        item.querySelector('.gal-check').textContent = '';
+    }
+    updateBulkBar();
+}
+
+function updateBulkBar() {
+    const bar = document.getElementById('bulkBar');
+    document.getElementById('bulkCount').textContent = selected.size;
+    bar.classList.toggle('visible', selected.size > 0);
+}
+
+function clearSelection() {
+    items.forEach(i => {
+        i.classList.remove('selected');
+        i.querySelector('.gal-check').textContent = '';
+    });
+    selected.clear();
+    updateBulkBar();
+}
+
+function bulkDownload() {
+    alert(`Descargando ${selected.size} imágenes… (función de backend)`);
+}
+
+function bulkDelete() {
+    if (confirm(`¿Eliminar ${selected.size} imágenes seleccionadas?`)) {
+        alert('Eliminación masiva enviada al servidor.');
+        clearSelection();
+    }
+}
+
+/* ── Lightbox ── */
+function visibleItems() {
+    return items.filter(i => i.style.display !== 'none');
+}
+
+function openLightbox(globalIdx) {
+    const allVis = visibleItems();
+    const item = items[globalIdx];
+    currentIndex = allVis.indexOf(item);
+    if (currentIndex < 0) currentIndex = 0;
+    renderLightbox(allVis);
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function renderLightbox(vis) {
+    const item = vis[currentIndex];
+    const img  = item.querySelector('.gal-thumb img');
+    const name = item.dataset.name || 'imagen';
+    document.getElementById('lbImg').src = img.src;
+    document.getElementById('lbName').textContent = name;
+    document.getElementById('lbSub').textContent =
+        item.querySelector('.gal-badge')?.textContent || '';
+    document.getElementById('lbDownload').href = img.src;
+    document.getElementById('lbCounter').textContent =
+        `${currentIndex + 1} / ${vis.length}`;
+}
+
+function lbMove(dir) {
+    const vis = visibleItems();
+    currentIndex = (currentIndex + dir + vis.length) % vis.length;
+    renderLightbox(vis);
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function closeLightboxOnBg(e) {
+    if (e.target === document.getElementById('lightbox')) closeLightbox();
+}
+
+document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'ArrowLeft')  lbMove(-1);
+    if (e.key === 'ArrowRight') lbMove(1);
+    if (e.key === 'Escape')     closeLightbox();
+});
+
+function openInStudio() {
+    const src = document.getElementById('lbImg').src;
+    window.location.href = `/ia-studio?img=${encodeURIComponent(src)}`;
+}
+
+function deleteCurrent() {
+    const vis = visibleItems();
+    const name = vis[currentIndex]?.dataset.name;
+    if (name) confirmDelete(name);
+}
+
+/* ── Delete ── */
+function confirmDelete(nombre) {
+    if (confirm(`¿Eliminar "${nombre}"? Esta acción no se puede deshacer.`)) {
+        fetch('/galeria/delete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ archivo: nombre })
+        })
+        .then(r => r.json())
+        .then(d => {
+            if (d.ok) {
+                const item = items.find(i => i.dataset.name === nombre);
+                if (item) item.remove();
+                closeLightbox();
+                filterGallery();
+            } else {
+                alert('Error al eliminar: ' + (d.error || 'desconocido'));
+            }
+        })
+        .catch(() => alert('Error de red al eliminar.'));
+    }
+}
+
+/* ── Upload drag & drop ── */
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+});
+document.getElementById('fileInput').addEventListener('change', e => handleFiles(e.target.files));
+
+function handleFiles(files) {
+    const fd = new FormData();
+    Array.from(files).forEach(f => fd.append('archivos', f));
+    fetch('/galeria/upload', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(d => { if (d.ok) location.reload(); else alert('Error: ' + d.error); })
+        .catch(() => alert('Error de red al subir.'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Herramientas — AmberWeb</title>
+<style>
+  :root {
+    --bg:#0f0f14;--card:#18181f;--card2:#1e1e28;--border:#2a2a38;
+    --accent:#a259ff;--accent2:#ff6b6b;--green:#3ecf6b;--yellow:#f5c518;
+    --cyan:#38bdf8;--text:#e8e8f0;--muted:#7a7a99;
+    --radius:12px;--radius-sm:8px;--font-mono:'Courier New',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+  .nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto;height:52px;position:sticky;top:0;z-index:50}
+  .nav a{text-decoration:none;color:var(--muted);font-size:.85rem;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:all .18s}
+  .nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .nav a.active{color:var(--accent);background:rgba(162,89,255,.12)}
+  .nav .spacer{flex:1}
+  .nav .logout{color:var(--accent2);border:1px solid rgba(255,107,107,.25)}
+  .nav .logout:hover{background:rgba(255,107,107,.1)}
+  .nav .admin-link{color:var(--yellow);border:1px solid rgba(245,197,24,.25)}
+  .nav .admin-link:hover{background:rgba(245,197,24,.08)}
+  .page{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+  .page-header{margin-bottom:32px}
+  .page-header h1{font-size:1.6rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+  .page-header p{color:var(--muted);font-size:.88rem}
+  .tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:20px}
+  .tool-block{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .2s}
+  .tool-block:hover{border-color:rgba(162,89,255,.35)}
+  .block-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+  .block-icon{font-size:1.25rem;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex-shrink:0}
+  .block-header h2{font-size:.95rem;font-weight:700;margin-bottom:2px}
+  .block-header p{font-size:.75rem;color:var(--muted)}
+  .block-body{padding:18px 20px}
+  .input-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  input[type=text],input[type=number],select,textarea{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:var(--radius-sm);font-size:.85rem;outline:none;transition:border-color .2s;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  input.mono{font-family:var(--font-mono);letter-spacing:2px}
+  .flex-1{flex:1;min-width:0}
+  .btn{padding:9px 16px;border:none;border-radius:var(--radius-sm);font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;white-space:nowrap}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-accent{background:linear-gradient(90deg,var(--accent),#7b2fff);color:#fff}
+  .btn-cyan{background:var(--cyan);color:#000}
+  .btn-green{background:var(--green);color:#000}
+  .btn-red{background:var(--accent2);color:#fff}
+  .btn-purple{background:#a855f7;color:#fff}
+  .btn-ghost{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+  .btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+  .btn-yellow{background:var(--yellow);color:#000}
+  .result-box{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;font-size:.83rem;min-height:48px;display:none;margin-top:10px;line-height:1.5}
+  .result-box.show{display:block}
+  .result-box.ok{border-color:var(--green)}
+  .result-box.err{border-color:var(--accent2);color:#ff9a9a}
+  .result-box.info{border-color:var(--cyan);color:var(--cyan)}
+  .bin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .bin-field{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}
+  .bin-field .label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .bin-field .val{font-size:.95rem;font-weight:700;margin-top:3px;color:var(--accent)}
+  .bin-field .val.green{color:var(--green)}
+  .bin-field .val.red{color:var(--accent2)}
+  textarea.proxy-input{width:100%;height:100px;resize:vertical;font-family:var(--font-mono);font-size:.78rem}
+  .proxy-list{margin-top:10px;max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+  .proxy-item{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:6px;padding:6px 10px;font-family:var(--font-mono);font-size:.75rem;border:1px solid var(--border)}
+  .proxy-badge{font-size:.68rem;padding:2px 8px;border-radius:4px;font-weight:700}
+  .badge-ok{background:rgba(62,207,107,.15);color:var(--green);border:1px solid rgba(62,207,107,.3)}
+  .badge-fail{background:rgba(255,107,107,.12);color:var(--accent2);border:1px solid rgba(255,107,107,.3)}
+  .badge-wait{background:rgba(56,189,248,.1);color:var(--cyan);border:1px solid rgba(56,189,248,.25)}
+  .proxy-stats{font-size:.78rem;color:var(--muted);margin:6px 0 2px;display:none}
+  .fetch-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .source-select{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .src-btn{padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--muted);transition:all .15s}
+  .src-btn.active,.src-btn:hover{background:rgba(56,189,248,.12);border-color:var(--cyan);color:var(--cyan)}
+  .pass-options{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .check-label{display:flex;align-items:center;gap:6px;font-size:.8rem;cursor:pointer;color:var(--muted);transition:color .15s}
+  .check-label:hover{color:var(--text)}
+  .check-label input{accent-color:var(--accent);cursor:pointer}
+  .pass-output{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;font-family:var(--font-mono);font-size:.88rem;letter-spacing:1px;word-break:break-all;display:none;position:relative}
+  .pass-output.show{display:block}
+  .copy-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:3px 9px;border-radius:5px;font-size:.7rem;cursor:pointer;transition:all .15s}
+  .copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .strength-bar{height:4px;border-radius:2px;margin-top:10px;background:var(--border);overflow:hidden}
+  .strength-fill{height:100%;border-radius:2px;transition:width .35s,background .35s;width:0}
+  .reminder-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .reminder-item{display:flex;align-items:flex-start;gap:10px;background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:10px 12px;transition:border-color .2s}
+  .reminder-item.done{border-left-color:var(--green);opacity:.6}
+  .reminder-item.done .r-text{text-decoration:line-through;color:var(--muted)}
+  .r-text{font-size:.84rem;flex:1}
+  .r-date{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .r-btns{display:flex;gap:4px;flex-shrink:0}
+  .r-btns button{background:none;border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:2px 7px;font-size:.75rem;cursor:pointer;transition:all .15s}
+  .r-btns button:hover{color:var(--text);border-color:var(--accent)}
+  #qr-output{display:none;margin-top:14px;text-align:center}
+  #qr-output canvas,#qr-output img{border-radius:var(--radius-sm);border:1px solid var(--border);max-width:200px}
+  #qr-output .qr-actions{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .palette-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .color-swatch{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:transform .15s}
+  .color-swatch:hover{transform:scale(1.08)}
+  .swatch-box{width:48px;height:48px;border-radius:8px;border:1px solid rgba(255,255,255,.1);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .swatch-hex{font-size:.65rem;color:var(--muted);font-family:var(--font-mono)}
+  .palette-upload-zone{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;font-size:.85rem;color:var(--muted)}
+  .palette-upload-zone:hover{border-color:var(--accent);background:rgba(162,89,255,.04)}
+  .palette-upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  #palette-preview{max-width:100%;max-height:120px;border-radius:6px;margin-top:10px;display:none}
+  .conv-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .conv-tab{padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--muted);transition:all .15s}
+  .conv-tab.active{background:rgba(162,89,255,.15);border-color:var(--accent);color:var(--accent)}
+  .conv-panel{display:none}
+  .conv-panel.active{display:block}
+  .conv-result-big{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;font-size:1.1rem;font-weight:700;color:var(--green);margin-top:10px;text-align:center;display:none}
+  .conv-result-big.show{display:block}
+  .translator-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  @media(max-width:560px){.translator-wrap{grid-template-columns:1fr}}
+  .trans-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}
+  .trans-box .trans-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+  .trans-box textarea{width:100%;height:90px;resize:none;background:transparent;border:none;color:var(--text);font-size:.88rem;outline:none;padding:0}
+  .compress-upload{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;position:relative;transition:border-color .2s;color:var(--muted);font-size:.85rem}
+  .compress-upload:hover{border-color:var(--accent);background:rgba(162,89,255,.04)}
+  .compress-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .compress-result{margin-top:14px;display:none}
+  .compress-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .cstat{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px;text-align:center;flex:1}
+  .cstat .cl{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .cstat .cv{font-size:1rem;font-weight:700;color:var(--accent);margin-top:2px}
+  .cstat .cv.green{color:var(--green)}
+  .calc-fab{position:fixed;bottom:28px;right:28px;width:52px;height:52px;background:linear-gradient(135deg,var(--accent),#7b2fff);border:none;border-radius:50%;color:#fff;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 20px rgba(162,89,255,.45);z-index:200;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center}
+  .calc-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(162,89,255,.6)}
+  .calc-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:flex-end;justify-content:flex-end;padding:80px 28px 90px}
+  .calc-modal-bg.open{display:flex}
+  .calc-modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);width:280px;box-shadow:0 12px 40px rgba(0,0,0,.5);overflow:hidden;animation:slideUp .22s ease}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  .calc-topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);background:rgba(162,89,255,.08)}
+  .calc-topbar span{font-size:.8rem;color:var(--accent);font-weight:700}
+  .calc-close{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 4px;transition:color .15s}
+  .calc-close:hover{color:var(--accent2)}
+  .calc-display{background:var(--bg);padding:14px 16px;text-align:right;border-bottom:1px solid var(--border)}
+  .calc-display .expr{font-size:.72rem;color:var(--muted);min-height:16px;font-family:var(--font-mono)}
+  .calc-display .val{font-size:1.8rem;font-weight:700;font-family:var(--font-mono);word-break:break-all}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+  .calc-btn{padding:14px 8px;border:none;font-size:.95rem;font-weight:600;cursor:pointer;transition:filter .12s;background:var(--card);color:var(--text)}
+  .calc-btn:hover{filter:brightness(1.3)}
+  .calc-btn:active{filter:brightness(.85)}
+  .calc-btn.op{color:var(--accent)}
+  .calc-btn.fn{color:var(--cyan);font-size:.8rem}
+  .calc-btn.eq{background:var(--accent);color:#fff}
+  .calc-btn.zero{grid-column:span 2}
+  .full-col{grid-column:1/-1}
+  @media(max-width:600px){.tools-grid{grid-template-columns:1fr}.bin-grid{grid-template-columns:1fr}.calc-fab{bottom:20px;right:16px}}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(162,89,255,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .proxy-progress{height:4px;background:var(--border);border-radius:2px;margin:8px 0;overflow:hidden;display:none}
+  .proxy-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:2px;transition:width .3s}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="/menu">🏠 Inicio</a>
+  <a href="/chat">💬 Chat</a>
+  <a href="/ia-studio">🎨 IA Studio</a>
+  <a href="/herramientas" class="active">🛠 Herramientas</a>
+  <a href="/galeria">🖼 Galería</a>
+  <a href="/dashboard">📊 Dashboard</a>
+  <a href="/configuracion">⚙️ Config</a>
+  <div class="spacer"></div>
+  {% if es_admin %}<a href="/admin" class="admin-link">🔧 Admin</a>{% endif %}
+  <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>🛠 Centro de Herramientas</h1>
+    <p>Utilidades integradas de AmberWeb — todo en un solo lugar</p>
+  </div>
+
+  <div class="tools-grid">
+
+    <!-- ══ BIN INFO ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(245,197,24,.12)">💳</div>
+        <div><h2>BIN Info</h2><p>Banco, país y tipo de tarjeta — verificado en el servidor</p></div>
+      </div>
+      <div class="block-body">
+        <div class="input-row">
+          <input type="text" id="bin-input" class="flex-1 mono"
+                 placeholder="Ej: 411111 ó 45717360"
+                 maxlength="8" oninput="this.value=this.value.replace(/\D/g,'')">
+          <button class="btn btn-accent" onclick="consultarBIN()">🔍 Consultar</button>
+          <button class="btn btn-ghost" onclick="limpiarBIN()">✕</button>
+        </div>
+        <div id="bin-result" class="result-box"></div>
+      </div>
+    </div>
+
+    <!-- ══ PROXY CHECKER ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(56,189,248,.12)">🌐</div>
+        <div><h2>Proxy Checker</h2><p>Verificación real desde el servidor — sin falsas vivas</p></div>
+      </div>
+      <div class="block-body">
+
+        <!-- Fuente de proxies -->
+        <div style="margin-bottom:10px">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:6px">📥 Obtener lista pública:</div>
+          <div class="fetch-row">
+            <select id="proxy-type" style="width:130px">
+              <option value="http">HTTP / HTTPS</option>
+              <option value="socks4">SOCKS4</option>
+              <option value="socks5">SOCKS5</option>
+            </select>
+            <select id="proxy-source" style="flex:1">
+              <option value="proxyscrape">ProxyScrape</option>
+              <option value="proxylist">Proxy-List.download</option>
+              <option value="geonode">GeoNode</option>
+              <option value="openproxylist">OpenProxyList</option>
+            </select>
+            <button class="btn btn-cyan" onclick="fetchProxies()">⬇ Obtener</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <span style="font-size:.75rem;color:var(--muted)">Pega tus proxies (IP:PUERTO por línea)</span>
+            <button class="btn btn-ghost" style="padding:4px 10px;font-size:.72rem" onclick="pegarClipboard()">📋 Pegar</button>
+          </div>
+          <textarea id="proxy-input" class="proxy-input" style="height:110px"
+            placeholder="103.152.112.145:80&#10;185.199.228.220:7300&#10;45.76.125.10:3128"></textarea>
+          <div style="font-size:.7rem;color:var(--muted);margin-top:3px" id="proxy-count"></div>
+        </div>
+
+        <div class="proxy-progress" id="proxy-progress">
+          <div class="proxy-progress-fill" id="proxy-progress-fill" style="width:0%"></div>
+        </div>
+
+        <div class="input-row" style="margin-top:8px">
+          <button class="btn btn-accent" style="flex:1" id="btn-verificar" onclick="checkProxies()">▶ Verificar</button>
+          <button class="btn btn-green" onclick="exportarVivas()">💾 Exportar vivas</button>
+          <button class="btn btn-ghost" onclick="limpiarProxy()">🗑</button>
+        </div>
+
+        <!-- Selector cantidad -->
+        <div style="display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap">
+          <span style="font-size:.75rem;color:var(--muted)">Cantidad a verificar:</span>
+          <select id="proxy-cantidad" style="width:140px">
+            <option value="25">25 proxies</option>
+            <option value="50" selected>50 proxies</option>
+            <option value="100">100 proxies</option>
+            <option value="200">200 proxies</option>
+            <option value="0">Todas</option>
+          </select>
+        </div>
+
+        <!-- Monitor en vivo -->
+        <div id="proxy-live-wrap" style="display:none;margin:8px 0;background:rgba(15,15,20,.6);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em">⚡ Verificando en tiempo real</div>
+          <div id="proxy-live-current" style="font-family:'Courier New',monospace;font-size:.82rem;color:var(--cyan);margin-bottom:8px;word-break:break-all;min-height:20px">—</div>
+          <div style="display:flex;gap:16px;font-size:.78rem;flex-wrap:wrap">
+            <span>✅ Vivas: <strong id="live-vivas" style="color:var(--green)">0</strong></span>
+            <span>✗ Muertas: <strong id="live-muertas" style="color:var(--accent2)">0</strong></span>
+            <span>📊 Procesadas: <strong id="live-total" style="color:var(--text)">0</strong></span>
+            <span id="live-pct" style="color:var(--muted)"></span>
+          </div>
+        </div>
+
+        <div id="proxy-stats" class="proxy-stats"></div>
+        <div id="proxy-list" class="proxy-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ QR GENERATOR ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(62,207,107,.12)">📱</div>
+        <div><h2>Generador de QR</h2><p>Convierte cualquier texto o URL en código QR</p></div>
+      </div>
+      <div class="block-body">
+        <div class="input-row">
+          <input type="text" id="qr-input" class="flex-1" placeholder="https://ejemplo.com o cualquier texto…">
+        </div>
+        <div class="input-row">
+          <select id="qr-size" style="width:120px">
+            <option value="150">Pequeño (150px)</option>
+            <option value="250" selected>Mediano (250px)</option>
+            <option value="400">Grande (400px)</option>
+          </select>
+          <select id="qr-color" style="flex:1">
+            <option value="#000000">Negro clásico</option>
+            <option value="#a259ff">Púrpura AmberWeb</option>
+            <option value="#38bdf8">Cian</option>
+            <option value="#ff6b6b">Rojo</option>
+          </select>
+          <button class="btn btn-green" onclick="generarQR()">⚡ Generar</button>
+        </div>
+        <div id="qr-output">
+          <canvas id="qr-canvas"></canvas>
+          <div class="qr-actions">
+            <button class="btn btn-accent" onclick="descargarQR()">💾 Descargar PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CONVERSOR ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(245,197,24,.12)">🔄</div>
+        <div><h2>Conversor</h2><p>Unidades de medida y divisas en tiempo real</p></div>
+      </div>
+      <div class="block-body">
+        <div class="conv-tabs">
+          <button class="conv-tab active" onclick="switchConv('longitud',this)">📏 Longitud</button>
+          <button class="conv-tab" onclick="switchConv('peso',this)">⚖️ Peso</button>
+          <button class="conv-tab" onclick="switchConv('temperatura',this)">🌡️ Temp.</button>
+          <button class="conv-tab" onclick="switchConv('area',this)">⬜ Área</button>
+          <button class="conv-tab" onclick="switchConv('divisas',this)">💵 Divisas</button>
+        </div>
+        <div class="conv-panel active" id="conv-longitud">
+          <div class="input-row">
+            <input type="number" id="conv-val-longitud" class="flex-1" placeholder="Valor" oninput="convertir('longitud')">
+            <select id="conv-from-longitud" onchange="convertir('longitud')" style="flex:1">
+              <option value="m">Metro</option><option value="km">Kilómetro</option><option value="cm">Centímetro</option>
+              <option value="mm">Milímetro</option><option value="ft">Pie</option><option value="in">Pulgada</option>
+              <option value="mi">Milla</option><option value="yd">Yarda</option>
+            </select>
+            <select id="conv-to-longitud" onchange="convertir('longitud')" style="flex:1">
+              <option value="km">Kilómetro</option><option value="m">Metro</option><option value="cm">Centímetro</option>
+              <option value="mm">Milímetro</option><option value="ft">Pie</option><option value="in">Pulgada</option>
+              <option value="mi">Milla</option><option value="yd">Yarda</option>
+            </select>
+          </div>
+          <div class="conv-result-big" id="conv-res-longitud"></div>
+        </div>
+        <div class="conv-panel" id="conv-peso">
+          <div class="input-row">
+            <input type="number" id="conv-val-peso" class="flex-1" placeholder="Valor" oninput="convertir('peso')">
+            <select id="conv-from-peso" onchange="convertir('peso')" style="flex:1">
+              <option value="kg">Kilogramo</option><option value="g">Gramo</option>
+              <option value="lb">Libra</option><option value="oz">Onza</option><option value="t">Tonelada</option>
+            </select>
+            <select id="conv-to-peso" onchange="convertir('peso')" style="flex:1">
+              <option value="lb">Libra</option><option value="kg">Kilogramo</option>
+              <option value="g">Gramo</option><option value="oz">Onza</option><option value="t">Tonelada</option>
+            </select>
+          </div>
+          <div class="conv-result-big" id="conv-res-peso"></div>
+        </div>
+        <div class="conv-panel" id="conv-temperatura">
+          <div class="input-row">
+            <input type="number" id="conv-val-temperatura" class="flex-1" placeholder="Valor" oninput="convertir('temperatura')">
+            <select id="conv-from-temperatura" onchange="convertir('temperatura')" style="flex:1">
+              <option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option><option value="K">Kelvin (K)</option>
+            </select>
+            <select id="conv-to-temperatura" onchange="convertir('temperatura')" style="flex:1">
+              <option value="F">Fahrenheit (°F)</option><option value="C">Celsius (°C)</option><option value="K">Kelvin (K)</option>
+            </select>
+          </div>
+          <div class="conv-result-big" id="conv-res-temperatura"></div>
+        </div>
+        <div class="conv-panel" id="conv-area">
+          <div class="input-row">
+            <input type="number" id="conv-val-area" class="flex-1" placeholder="Valor" oninput="convertir('area')">
+            <select id="conv-from-area" onchange="convertir('area')" style="flex:1">
+              <option value="m2">m²</option><option value="km2">km²</option>
+              <option value="ha">Hectárea</option><option value="ft2">ft²</option><option value="ac">Acre</option>
+            </select>
+            <select id="conv-to-area" onchange="convertir('area')" style="flex:1">
+              <option value="ha">Hectárea</option><option value="m2">m²</option>
+              <option value="km2">km²</option><option value="ft2">ft²</option><option value="ac">Acre</option>
+            </select>
+          </div>
+          <div class="conv-result-big" id="conv-res-area"></div>
+        </div>
+        <div class="conv-panel" id="conv-divisas">
+          <div class="input-row">
+            <input type="number" id="conv-val-divisas" class="flex-1" placeholder="Valor" oninput="convertirDivisas()">
+            <select id="conv-from-divisas" onchange="convertirDivisas()" style="flex:1">
+              <option value="USD">USD 🇺🇸</option><option value="EUR">EUR 🇪🇺</option>
+              <option value="COP">COP 🇨🇴</option><option value="MXN">MXN 🇲🇽</option>
+              <option value="ARS">ARS 🇦🇷</option><option value="BRL">BRL 🇧🇷</option>
+              <option value="GBP">GBP 🇬🇧</option><option value="JPY">JPY 🇯🇵</option>
+            </select>
+            <select id="conv-to-divisas" onchange="convertirDivisas()" style="flex:1">
+              <option value="COP">COP 🇨🇴</option><option value="USD">USD 🇺🇸</option>
+              <option value="EUR">EUR 🇪🇺</option><option value="MXN">MXN 🇲🇽</option>
+              <option value="ARS">ARS 🇦🇷</option><option value="BRL">BRL 🇧🇷</option>
+              <option value="GBP">GBP 🇬🇧</option><option value="JPY">JPY 🇯🇵</option>
+            </select>
+          </div>
+          <div class="conv-result-big" id="conv-res-divisas"></div>
+          <div id="divisas-source" style="font-size:.7rem;color:var(--muted);margin-top:6px;text-align:right"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COMPRESOR ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(56,189,248,.12)">🗜️</div>
+        <div><h2>Compresor de Imagen</h2><p>Reduce el peso manteniendo calidad — todo en navegador</p></div>
+      </div>
+      <div class="block-body">
+        <div class="compress-upload" id="compress-zone">
+          <input type="file" id="compress-input" accept="image/*">
+          <div>🖼️ Arrastra o haz clic para subir imagen</div>
+          <div style="font-size:.75rem;margin-top:4px">PNG, JPG, WEBP — máx 20 MB</div>
+        </div>
+        <div style="margin-top:10px">
+          <label style="font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:10px">
+            Calidad:
+            <input type="range" id="compress-quality" min="10" max="95" value="75"
+                   style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('quality-val').textContent=this.value+'%'">
+            <span id="quality-val" style="color:var(--accent);font-weight:700;min-width:36px">75%</span>
+          </label>
+        </div>
+        <div class="compress-result" id="compress-result">
+          <div class="compress-stats" id="compress-stats"></div>
+          <canvas id="compress-canvas" style="display:none"></canvas>
+          <button class="btn btn-green" style="width:100%" onclick="descargarComprimida()">💾 Descargar imagen comprimida</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ EXTRACTOR COLORES ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(162,89,255,.12)">🎨</div>
+        <div><h2>Extractor de Colores</h2><p>Obtén la paleta dominante de cualquier imagen</p></div>
+      </div>
+      <div class="block-body">
+        <div class="palette-upload-zone" id="palette-zone">
+          <input type="file" id="palette-input" accept="image/*">
+          🖼️ Arrastra o haz clic — extrae la paleta de colores
+          <br><span style="font-size:.72rem">Haz clic en un color para copiarlo</span>
+        </div>
+        <img id="palette-preview" alt="preview">
+        <div class="palette-wrap" id="palette-output"></div>
+      </div>
+    </div>
+
+    <!-- ══ TRADUCTOR IA (usa backend) ══ -->
+    <div class="tool-block full-col">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(62,207,107,.12)">🌍</div>
+        <div><h2>Traductor IA</h2><p>Traducción potenciada por Amber — funciona siempre</p></div>
+      </div>
+      <div class="block-body">
+        <div class="input-row">
+          <select id="trans-from" style="flex:1">
+            <option value="auto">🔍 Detectar idioma</option>
+            <option value="es">Español</option><option value="en">Inglés</option>
+            <option value="pt">Portugués</option><option value="fr">Francés</option>
+            <option value="de">Alemán</option><option value="it">Italiano</option>
+            <option value="zh">Chino</option><option value="ja">Japonés</option>
+            <option value="ar">Árabe</option><option value="ru">Ruso</option>
+            <option value="ko">Coreano</option><option value="hi">Hindi</option>
+            <option value="tr">Turco</option><option value="nl">Holandés</option>
+            <option value="sv">Sueco</option><option value="pl">Polaco</option>
+          </select>
+          <button class="btn btn-ghost" onclick="intercambiarIdiomas()" title="Intercambiar">⇄</button>
+          <select id="trans-to" style="flex:1">
+            <option value="en">Inglés</option><option value="es">Español</option>
+            <option value="pt">Portugués</option><option value="fr">Francés</option>
+            <option value="de">Alemán</option><option value="it">Italiano</option>
+            <option value="zh">Chino</option><option value="ja">Japonés</option>
+            <option value="ar">Árabe</option><option value="ru">Ruso</option>
+            <option value="ko">Coreano</option><option value="hi">Hindi</option>
+            <option value="tr">Turco</option><option value="nl">Holandés</option>
+            <option value="sv">Sueco</option><option value="pl">Polaco</option>
+          </select>
+          <button class="btn btn-accent" id="btn-traducir" onclick="traducir()">🌍 Traducir</button>
+        </div>
+        <div class="translator-wrap">
+          <div class="trans-box">
+            <div class="trans-label">Texto original</div>
+            <textarea id="trans-input" placeholder="Escribe aquí el texto a traducir…"></textarea>
+          </div>
+          <div class="trans-box" style="position:relative">
+            <div class="trans-label">Traducción</div>
+            <textarea id="trans-output" placeholder="La traducción aparecerá aquí…" readonly></textarea>
+            <button class="copy-btn" onclick="copiarTraduccion()" style="position:absolute;top:8px;right:8px">Copiar</button>
+          </div>
+        </div>
+        <div id="trans-status" style="font-size:.75rem;color:var(--muted);margin-top:6px"></div>
+      </div>
+    </div>
+
+    <!-- ══ GENERADOR DE CONTRASEÑAS ══ -->
+    <div class="tool-block">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(62,207,107,.12)">🔐</div>
+        <div><h2>Generador de Contraseñas</h2><p>Contraseñas seguras y personalizables</p></div>
+      </div>
+      <div class="block-body">
+        <div class="input-row" style="align-items:center">
+          <span style="font-size:.82rem;color:var(--muted)">Longitud</span>
+          <input type="number" id="pass-len" value="16" min="6" max="64" style="width:68px;text-align:center">
+          <button class="btn btn-green" onclick="generarPass()" style="margin-left:auto">⚡ Generar</button>
+        </div>
+        <div class="pass-options">
+          <label class="check-label"><input type="checkbox" id="p-upper" checked> Mayúsculas</label>
+          <label class="check-label"><input type="checkbox" id="p-lower" checked> Minúsculas</label>
+          <label class="check-label"><input type="checkbox" id="p-nums" checked> Números</label>
+          <label class="check-label"><input type="checkbox" id="p-syms"> Símbolos</label>
+          <label class="check-label"><input type="checkbox" id="p-noamb"> Sin ambiguos</label>
+        </div>
+        <div id="pass-output" class="pass-output">
+          <span id="pass-text"></span>
+          <button class="copy-btn" onclick="copiarPass()">Copiar</button>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        </div>
+        <div id="pass-msg" style="font-size:.75rem;color:var(--accent2);margin-top:6px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- ══ RECORDATORIOS ══ -->
+    <div class="tool-block full-col">
+      <div class="block-header">
+        <div class="block-icon" style="background:rgba(168,85,247,.12)">📝</div>
+        <div><h2>Recordatorios</h2><p>Tareas y notas con fecha — guardadas localmente</p></div>
+      </div>
+      <div class="block-body">
+        <div class="input-row">
+          <input type="text" id="rem-text" class="flex-1" placeholder="Escribe un recordatorio…">
+          <input type="text" id="rem-date" placeholder="Fecha opcional"
+                 onfocus="(this.type='datetime-local')" onblur="if(!this.value)this.type='text'"
+                 style="width:180px">
+          <button class="btn btn-purple" onclick="agregarRecordatorio()">+ Agregar</button>
+        </div>
+        <div id="rem-list" class="reminder-list"></div>
+        <p id="rem-empty" style="font-size:.82rem;color:var(--muted);margin-top:12px;display:none">
+          Sin recordatorios aún. ¡Agrega el primero arriba!
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button class="calc-fab" onclick="toggleCalc()" title="Calculadora">🧮</button>
+<div class="calc-modal-bg" id="calcBg" onclick="closeBg(event)">
+  <div class="calc-modal">
+    <div class="calc-topbar"><span>🧮 Calculadora</span><button class="calc-close" onclick="toggleCalc()">✕</button></div>
+    <div class="calc-display">
+      <div class="expr" id="calc-expr"></div>
+      <div class="val" id="calc-val">0</div>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn fn" onclick="calcFn('clear')">AC</button>
+      <button class="calc-btn fn" onclick="calcFn('sign')">+/−</button>
+      <button class="calc-btn fn" onclick="calcFn('percent')">%</button>
+      <button class="calc-btn op" onclick="calcOp('/')">÷</button>
+      <button class="calc-btn" onclick="calcNum('7')">7</button>
+      <button class="calc-btn" onclick="calcNum('8')">8</button>
+      <button class="calc-btn" onclick="calcNum('9')">9</button>
+      <button class="calc-btn op" onclick="calcOp('*')">×</button>
+      <button class="calc-btn" onclick="calcNum('4')">4</button>
+      <button class="calc-btn" onclick="calcNum('5')">5</button>
+      <button class="calc-btn" onclick="calcNum('6')">6</button>
+      <button class="calc-btn op" onclick="calcOp('-')">−</button>
+      <button class="calc-btn" onclick="calcNum('1')">1</button>
+      <button class="calc-btn" onclick="calcNum('2')">2</button>
+      <button class="calc-btn" onclick="calcNum('3')">3</button>
+      <button class="calc-btn op" onclick="calcOp('+')">+</button>
+      <button class="calc-btn fn" onclick="calcFn('sqrt')">√</button>
+      <button class="calc-btn zero" onclick="calcNum('0')">0</button>
+      <button class="calc-btn fn" onclick="calcNum('.')">.</button>
+      <button class="calc-btn eq" onclick="calcFn('eq')">=</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ══ BIN INFO — usa backend ══ */
+async function consultarBIN() {
+  const raw = document.getElementById('bin-input').value.trim();
+  const box = document.getElementById('bin-result');
+  if (raw.length < 6) { showBox(box,'⚠️ Ingresa al menos 6 dígitos.','err'); return; }
+  showBox(box,'<span class="spinner"></span> Consultando BIN en servidor…','info');
+  try {
+    const r = await fetch('/api/bin', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({bin:raw})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const campos = {
+        'Banco':   d.banco  || '—',
+        'País':    `${d.emoji||''} ${d.pais||'—'}`.trim(),
+        'Tipo':    d.tipo   || '—',
+        'Esquema': d.nivel  || '—',
+        'Prepago': d.prepago|| '—',
+        'Fuente':  d.fuente || '—',
+      };
+      let html = `<div style="margin-bottom:10px;font-size:.78rem;color:var(--muted)">BIN <strong style="color:var(--accent)">${raw}</strong></div><div class="bin-grid">`;
+      for(const [lbl,val] of Object.entries(campos)){
+        const cls = val==='Sí'?'green':val==='No'?'red':'';
+        html+=`<div class="bin-field"><div class="label">${lbl}</div><div class="val ${cls}">${val}</div></div>`;
+      }
+      html+='</div>';
+      box.innerHTML=html; box.className='result-box show ok';
+    } else {
+      showBox(box,`❌ ${d.error}`,'err');
+    }
+  } catch(e) {
+    showBox(box,'❌ Error de conexión con el servidor.','err');
+  }
+}
+function limpiarBIN(){
+  document.getElementById('bin-input').value='';
+  const b=document.getElementById('bin-result');
+  b.className='result-box';b.innerHTML='';
+}
+
+/* ══ PROXY CHECKER — usa backend ══ */
+let proxyVivasGlobal = [];
+let verificando = false;
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const ta=document.getElementById('proxy-input');
+  if(ta) ta.addEventListener('input',actualizarContador);
+});
+
+function actualizarContador(){
+  const raw=document.getElementById('proxy-input').value.trim();
+  if(!raw){document.getElementById('proxy-count').textContent='';return;}
+  const n=raw.split('\n').filter(s=>/^\d+\.\d+\.\d+\.\d+:\d+$/.test(s.trim())).length;
+  document.getElementById('proxy-count').textContent=`${n} proxies válidas detectadas`;
+}
+
+async function pegarClipboard(){
+  try{
+    const t=await navigator.clipboard.readText();
+    document.getElementById('proxy-input').value=t;
+    actualizarContador();
+  }catch{alert('Permiso de portapapeles denegado — pega manualmente.');}
+}
+
+async function fetchProxies(){
+  const tipo   = document.getElementById('proxy-type').value;
+  const fuente = document.getElementById('proxy-source').value;
+  const btn = document.querySelector('[onclick="fetchProxies()"]');
+  btn.textContent='⏳ Obteniendo…'; btn.disabled=true;
+  try{
+    const r=await fetch('/api/proxy/fetch',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tipo,fuente})
+    });
+    const d=await r.json();
+    if(d.ok && d.proxies.length>0){
+      document.getElementById('proxy-input').value=d.proxies.join('\n');
+      actualizarContador();
+      document.getElementById('proxy-stats').style.display='block';
+      document.getElementById('proxy-stats').textContent=`✅ ${d.total} proxies obtenidas de ${d.fuente}`;
+    } else {
+      document.getElementById('proxy-stats').style.display='block';
+      document.getElementById('proxy-stats').textContent=`❌ ${d.error||'Sin proxies disponibles de esta fuente'}`;
+    }
+  }catch(e){
+    document.getElementById('proxy-stats').style.display='block';
+    document.getElementById('proxy-stats').textContent='❌ Error al contactar el servidor.';
+  }finally{
+    btn.textContent='⬇ Obtener'; btn.disabled=false;
+  }
+}
+
+async function checkProxies(){
+  if(verificando) return;
+  const raw=document.getElementById('proxy-input').value.trim();
+  if(!raw){alert('Pega proxies primero.');return;}
+
+  let proxies=raw.split('\n').map(s=>s.trim()).filter(s=>/^\d+\.\d+\.\d+\.\d+:\d+$/.test(s));
+  if(!proxies.length){alert('No hay proxies válidas (formato IP:PUERTO).');return;}
+
+  // Aplicar límite de cantidad seleccionado
+  const cantSel = parseInt(document.getElementById('proxy-cantidad').value)||50;
+  if(cantSel > 0) proxies = proxies.slice(0, cantSel);
+
+  const tipo    = document.getElementById('proxy-type').value;
+  const listEl  = document.getElementById('proxy-list');
+  const statsEl = document.getElementById('proxy-stats');
+  const progBar = document.getElementById('proxy-progress');
+  const progFill= document.getElementById('proxy-progress-fill');
+  const btn     = document.getElementById('btn-verificar');
+  const liveWrap= document.getElementById('proxy-live-wrap');
+  const liveCur = document.getElementById('proxy-live-current');
+  const liveV   = document.getElementById('live-vivas');
+  const liveM   = document.getElementById('live-muertas');
+  const liveT   = document.getElementById('live-total');
+  const livePct = document.getElementById('live-pct');
+
+  verificando=true;
+  btn.textContent='⏸ Verificando…'; btn.disabled=true;
+  listEl.innerHTML='';
+  statsEl.style.display='block';
+  statsEl.textContent=`Verificando ${proxies.length} proxies — espera…`;
+  progBar.style.display='block';
+  progFill.style.width='5%';
+  liveWrap.style.display='block';
+  proxyVivasGlobal=[];
+  let totalVivas=0, totalMuertas=0, procesadas=0;
+
+  // Enviar en lotes de 25 para actualizar el monitor más seguido
+  const LOTE=25;
+
+  for(let i=0;i<proxies.length;i+=LOTE){
+    const lote=proxies.slice(i,i+LOTE);
+
+    // Mostrar en el monitor las que se están enviando ahora
+    liveCur.textContent=lote[0]+' … (lote '+(Math.floor(i/LOTE)+1)+')';
+
+    try{
+      const r=await fetch('/api/proxy/check',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({proxies:lote,tipo})
+      });
+      const d=await r.json();
+      if(d.ok){
+        for(const res of d.resultados){
+          procesadas++;
+          const pct=Math.round((procesadas/proxies.length)*100);
+          progFill.style.width=pct+'%';
+
+          // Monitor en vivo
+          liveCur.textContent=res.proxy+' — '+(res.ok?'✅ '+res.ms+'ms':'✗ '+(res.error||'sin respuesta'));
+          liveV.textContent=totalVivas+(res.ok?1:0);
+          liveM.textContent=totalMuertas+(res.ok?0:1);
+          liveT.textContent=procesadas;
+          livePct.textContent=pct+'%';
+
+          const div=document.createElement('div');
+          div.className='proxy-item';
+          if(res.ok){
+            totalVivas++;
+            proxyVivasGlobal.push(res.proxy);
+            div.innerHTML=`<span style="color:var(--text)">${res.proxy}</span><span style="color:var(--muted);font-size:.68rem;margin:0 8px">${res.ms}ms</span><span class="proxy-badge badge-ok">✓ Viva</span>`;
+          } else {
+            totalMuertas++;
+            div.innerHTML=`<span style="color:var(--muted)">${res.proxy}</span><span style="color:var(--muted);font-size:.68rem;margin:0 8px">${res.error||'Muerta'}</span><span class="proxy-badge badge-fail">✗ Muerta</span>`;
+          }
+          listEl.insertBefore(div,listEl.firstChild);
+          statsEl.textContent=`✅ Vivas: ${totalVivas}  ✗ Muertas: ${totalMuertas}  — ${procesadas}/${proxies.length}`;
+          // Pequeña pausa para que el DOM se actualice visualmente
+          if(procesadas%5===0) await new Promise(r=>setTimeout(r,30));
+        }
+      }
+    }catch(e){
+      statsEl.textContent='❌ Error al verificar lote '+Math.floor(i/LOTE+1)+'.';
+    }
+  }
+
+  progFill.style.width='100%';
+  liveCur.textContent='✅ Verificación completada';
+  liveV.textContent=totalVivas;
+  liveM.textContent=totalMuertas;
+  liveT.textContent=procesadas;
+  livePct.textContent='100%';
+  setTimeout(()=>{ progBar.style.display='none'; },1200);
+  statsEl.textContent=`✅ Completado — ${totalVivas} vivas | ${totalMuertas} muertas | ${proxies.length} verificadas`;
+  btn.textContent='▶ Verificar'; btn.disabled=false;
+  verificando=false;
+}
+
+function exportarVivas(){
+  if(!proxyVivasGlobal.length){alert('No hay proxies vivas para exportar.');return;}
+  const blob=new Blob([proxyVivasGlobal.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`proxies_vivas_${Date.now()}.txt`;
+  a.click();
+}
+
+function limpiarProxy(){
+  document.getElementById('proxy-input').value='';
+  document.getElementById('proxy-list').innerHTML='';
+  document.getElementById('proxy-stats').style.display='none';
+  document.getElementById('proxy-count').textContent='';
+  proxyVivasGlobal=[];
+}
+
+/* ══ QR ══ */
+let qrObj=null;
+function generarQR(){
+  const txt=document.getElementById('qr-input').value.trim();
+  if(!txt){alert('Escribe texto o URL.');return;}
+  const size=parseInt(document.getElementById('qr-size').value)||250;
+  const color=document.getElementById('qr-color').value;
+  const out=document.getElementById('qr-output');
+  const canvas=document.getElementById('qr-canvas');
+  canvas.innerHTML='';
+  if(qrObj){try{qrObj.clear();}catch(_){}}
+  qrObj=new QRCode(canvas,{text:txt,width:size,height:size,colorDark:color,colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  out.style.display='block';
+}
+function descargarQR(){
+  const img=document.querySelector('#qr-canvas img');
+  const canvas=document.querySelector('#qr-canvas canvas');
+  const src=img?img.src:(canvas?canvas.toDataURL():'');
+  if(!src){alert('Genera el QR primero.');return;}
+  const a=document.createElement('a');a.href=src;a.download='qr_amberweb.png';a.click();
+}
+
+/* ══ CONVERSOR ══ */
+function switchConv(tipo,btn){
+  document.querySelectorAll('.conv-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.conv-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('conv-'+tipo).classList.add('active');
+  btn.classList.add('active');
+}
+const CONV={
+  longitud:{m:1,km:1000,cm:.01,mm:.001,ft:.3048,in:.0254,mi:1609.34,yd:.9144},
+  peso:{kg:1,g:.001,lb:.453592,oz:.0283495,t:1000},
+  area:{m2:1,km2:1e6,ha:1e4,ft2:.092903,ac:4046.86},
+};
+function convertir(tipo){
+  const v=parseFloat(document.getElementById(`conv-val-${tipo}`).value);
+  const from=document.getElementById(`conv-from-${tipo}`).value;
+  const to=document.getElementById(`conv-to-${tipo}`).value;
+  const res=document.getElementById(`conv-res-${tipo}`);
+  if(isNaN(v)){res.classList.remove('show');return;}
+  const base=v*CONV[tipo][from];
+  const out=base/CONV[tipo][to];
+  res.textContent=`${v} ${from} = ${out.toLocaleString('es',{maximumFractionDigits:6})} ${to}`;
+  res.classList.add('show');
+}
+function convertir_temperatura(){
+  const v=parseFloat(document.getElementById('conv-val-temperatura').value);
+  const from=document.getElementById('conv-from-temperatura').value;
+  const to=document.getElementById('conv-to-temperatura').value;
+  const res=document.getElementById('conv-res-temperatura');
+  if(isNaN(v)){res.classList.remove('show');return;}
+  let c=from==='C'?v:from==='F'?(v-32)*5/9:v-273.15;
+  const out=to==='C'?c:to==='F'?c*9/5+32:c+273.15;
+  res.textContent=`${v}°${from} = ${out.toFixed(2)}°${to}`;
+  res.classList.add('show');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const fromT=document.getElementById('conv-from-temperatura');
+  const toT=document.getElementById('conv-to-temperatura');
+  const valT=document.getElementById('conv-val-temperatura');
+  if(fromT){fromT.addEventListener('change',convertir_temperatura);toT.addEventListener('change',convertir_temperatura);valT.addEventListener('input',convertir_temperatura);}
+});
+
+let tasasCache={};
+async function convertirDivisas(){
+  const v=parseFloat(document.getElementById('conv-val-divisas').value);
+  const from=document.getElementById('conv-from-divisas').value;
+  const to=document.getElementById('conv-to-divisas').value;
+  const res=document.getElementById('conv-res-divisas');
+  const src=document.getElementById('divisas-source');
+  if(isNaN(v)||v===0){res.classList.remove('show');return;}
+  if(from===to){res.textContent=`${v} ${from} = ${v} ${to}`;res.classList.add('show');return;}
+  if(!tasasCache[from]){
+    try{
+      const r=await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+      const d=await r.json();
+      tasasCache[from]=d.rates;
+      src.textContent=`Tasas: exchangerate-api.com · ${new Date().toLocaleTimeString()}`;
+    }catch{res.textContent='❌ Sin conexión a tasas';res.classList.add('show');return;}
+  }
+  const rate=tasasCache[from][to];
+  if(!rate){res.textContent='Tasa no disponible';res.classList.add('show');return;}
+  const out=v*rate;
+  res.textContent=`${v} ${from} = ${out.toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:4})} ${to}`;
+  res.classList.add('show');
+}
+
+/* ══ COMPRESOR ══ */
+let compressedCanvas=null;
+document.addEventListener('DOMContentLoaded',()=>{
+  const inp=document.getElementById('compress-input');
+  if(inp) inp.addEventListener('change',e=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    if(f.size>20*1024*1024){alert('Imagen demasiado grande (máx 20 MB)');return;}
+    const q=parseInt(document.getElementById('compress-quality').value)/100;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.getElementById('compress-canvas');
+        c.width=img.width;c.height=img.height;
+        const ctx=c.getContext('2d');
+        ctx.drawImage(img,0,0);
+        compressedCanvas=c;
+        const orig=f.size;
+        c.toBlob(blob=>{
+          const comp=blob.size;
+          const pct=Math.round((1-comp/orig)*100);
+          document.getElementById('compress-stats').innerHTML=`
+            <div class="cstat"><div class="cl">Original</div><div class="cv">${(orig/1024).toFixed(1)} KB</div></div>
+            <div class="cstat"><div class="cl">Comprimida</div><div class="cv green">${(comp/1024).toFixed(1)} KB</div></div>
+            <div class="cstat"><div class="cl">Reducción</div><div class="cv green">${pct}%</div></div>
+          `;
+          document.getElementById('compress-result').style.display='block';
+        },'image/jpeg',q);
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+});
+function descargarComprimida(){
+  if(!compressedCanvas){return;}
+  const q=parseInt(document.getElementById('compress-quality').value)/100;
+  compressedCanvas.toBlob(blob=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`comprimida_amber_${Date.now()}.jpg`;
+    a.click();
+  },'image/jpeg',q);
+}
+
+/* ══ EXTRACTOR DE COLORES ══ */
+document.addEventListener('DOMContentLoaded',()=>{
+  const inp=document.getElementById('palette-input');
+  if(inp) inp.addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const prev=document.getElementById('palette-preview');
+      prev.src=ev.target.result;prev.style.display='block';
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement('canvas');
+        const maxS=100;
+        const s=Math.min(maxS,img.width,img.height);
+        c.width=c.height=s;
+        const ctx=c.getContext('2d');
+        ctx.drawImage(img,0,0,s,s);
+        const data=ctx.getImageData(0,0,s,s).data;
+        const colorMap={};
+        for(let i=0;i<data.length;i+=16){
+          const r=Math.round(data[i]/32)*32;
+          const g=Math.round(data[i+1]/32)*32;
+          const b=Math.round(data[i+2]/32)*32;
+          const k=`${r},${g},${b}`;
+          colorMap[k]=(colorMap[k]||0)+1;
+        }
+        const sorted=Object.entries(colorMap).sort((a,b)=>b[1]-a[1]).slice(0,12);
+        const out=document.getElementById('palette-output');
+        out.innerHTML='';
+        sorted.forEach(([k])=>{
+          const [r,g,b]=k.split(',');
+          const hex=`#${parseInt(r).toString(16).padStart(2,'0')}${parseInt(g).toString(16).padStart(2,'0')}${parseInt(b).toString(16).padStart(2,'0')}`;
+          const sw=document.createElement('div');sw.className='color-swatch';
+          sw.innerHTML=`<div class="swatch-box" style="background:${hex}"></div><div class="swatch-hex">${hex}</div>`;
+          sw.onclick=()=>{ navigator.clipboard.writeText(hex).then(()=>{ sw.querySelector('.swatch-hex').textContent='✓ copiado'; setTimeout(()=>sw.querySelector('.swatch-hex').textContent=hex,1500); }); };
+          out.appendChild(sw);
+        });
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+});
+
+/* ══ TRADUCTOR — usa backend ══ */
+async function traducir(){
+  const texto=document.getElementById('trans-input').value.trim();
+  const desde=document.getElementById('trans-from').value;
+  const hacia=document.getElementById('trans-to').value;
+  const out=document.getElementById('trans-output');
+  const status=document.getElementById('trans-status');
+  const btn=document.getElementById('btn-traducir');
+
+  if(!texto){status.textContent='⚠️ Escribe texto a traducir.';return;}
+
+  btn.disabled=true; btn.textContent='⏳ Traduciendo…';
+  status.textContent='Procesando con Amber IA…';
+  out.value='';
+
+  try{
+    const r=await fetch('/api/traducir',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({texto,desde,hacia})
+    });
+    const d=await r.json();
+    if(d.ok){
+      out.value=d.traduccion;
+      const nombres={auto:'auto',es:'Español',en:'Inglés',pt:'Portugués',fr:'Francés',
+                     de:'Alemán',it:'Italiano',zh:'Chino',ja:'Japonés',ar:'Árabe',
+                     ru:'Ruso',ko:'Coreano',hi:'Hindi',tr:'Turco',nl:'Holandés',sv:'Sueco',pl:'Polaco'};
+      status.textContent=`✅ Traducido${desde!=='auto'?' de '+nombres[desde]:''} → ${nombres[hacia]}`;
+    } else {
+      status.textContent=`❌ ${d.error}`;
+    }
+  }catch(e){
+    status.textContent='❌ Error de conexión. Verifica que el servidor esté activo.';
+  }finally{
+    btn.disabled=false; btn.textContent='🌍 Traducir';
+  }
+}
+
+function intercambiarIdiomas(){
+  const from=document.getElementById('trans-from');
+  const to=document.getElementById('trans-to');
+  const inTxt=document.getElementById('trans-input');
+  const outTxt=document.getElementById('trans-output');
+  if(from.value==='auto')return;
+  const tmpL=from.value;const tmpT=inTxt.value;
+  from.value=to.value;to.value=tmpL;
+  inTxt.value=outTxt.value;outTxt.value=tmpT;
+}
+
+async function copiarTraduccion(){
+  const txt=document.getElementById('trans-output').value;
+  try{ await navigator.clipboard.writeText(txt); const b=document.querySelector('[onclick="copiarTraduccion()"]');b.textContent='✓';setTimeout(()=>b.textContent='Copiar',2000); }
+  catch{ alert(txt); }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const ti=document.getElementById('trans-input');
+  if(ti) ti.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')traducir();});
+});
+
+/* ══ GENERADOR DE CONTRASEÑAS ══ */
+function generarPass(){
+  const len=parseInt(document.getElementById('pass-len').value)||16;
+  const upper=document.getElementById('p-upper').checked;
+  const lower=document.getElementById('p-lower').checked;
+  const nums=document.getElementById('p-nums').checked;
+  const syms=document.getElementById('p-syms').checked;
+  const noAmb=document.getElementById('p-noamb').checked;
+  const msg=document.getElementById('pass-msg');
+  if(!upper&&!lower&&!nums&&!syms){msg.style.display='block';msg.textContent='⚠️ Selecciona al menos un tipo.';return;}
+  msg.style.display='none';
+  let chars='';
+  if(upper)chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if(lower)chars+='abcdefghijklmnopqrstuvwxyz';
+  if(nums) chars+='0123456789';
+  if(syms) chars+='!@#$%^&*()_+-=[]{}|;:,.<>?';
+  if(noAmb)chars=chars.replace(/[0O1lI]/g,'');
+  const arr=new Uint8Array(len);crypto.getRandomValues(arr);
+  const pass=Array.from(arr).map(b=>chars[b%chars.length]).join('');
+  document.getElementById('pass-text').textContent=pass;
+  document.getElementById('pass-output').className='pass-output show';
+  const score=[upper,lower,nums,syms].filter(Boolean).length+(len>=12?1:0)+(len>=20?1:0);
+  const pct=Math.min(100,Math.round((score/6)*100));
+  const color=pct<40?'var(--accent2)':pct<70?'var(--yellow)':'var(--green)';
+  const fill=document.getElementById('strength-fill');
+  fill.style.width=pct+'%';fill.style.background=color;
+}
+async function copiarPass(){
+  const t=document.getElementById('pass-text').textContent;
+  try{ await navigator.clipboard.writeText(t); const b=document.querySelector('.copy-btn');b.textContent='✓';setTimeout(()=>b.textContent='Copiar',2000); }
+  catch{ alert(t); }
+}
+
+/* ══ RECORDATORIOS ══ */
+let rems=[];
+try{rems=JSON.parse(localStorage.getItem('amber_rems')||'[]');}catch(_){}
+function saveRems(){try{localStorage.setItem('amber_rems',JSON.stringify(rems));}catch(_){}}
+function renderRems(){
+  const list=document.getElementById('rem-list'),empty=document.getElementById('rem-empty');
+  list.innerHTML='';
+  if(!rems.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  rems.forEach((r,i)=>{
+    const div=document.createElement('div');
+    div.className='reminder-item'+(r.done?' done':'');
+    div.innerHTML=`<div style="flex:1"><div class="r-text">${escHtml(r.text)}</div>${r.date?`<div class="r-date">📅 ${formatDate(r.date)}</div>`:''}</div>
+    <div class="r-btns"><button onclick="toggleRem(${i})">${r.done?'↩':'✓'}</button><button onclick="borrarRem(${i})" style="color:var(--accent2)">✕</button></div>`;
+    list.appendChild(div);
+  });
+}
+function agregarRecordatorio(){
+  const t=document.getElementById('rem-text').value.trim();
+  const d=document.getElementById('rem-date').value;
+  if(!t)return;
+  rems.unshift({text:t,date:d,done:false,id:Date.now()});
+  saveRems();renderRems();
+  document.getElementById('rem-text').value='';
+  document.getElementById('rem-date').value='';
+}
+function toggleRem(i){rems[i].done=!rems[i].done;saveRems();renderRems();}
+function borrarRem(i){rems.splice(i,1);saveRems();renderRems();}
+document.addEventListener('DOMContentLoaded',()=>{
+  const rt=document.getElementById('rem-text');
+  if(rt)rt.addEventListener('keydown',e=>{if(e.key==='Enter')agregarRecordatorio();});
+});
+function formatDate(iso){if(!iso)return'';return new Date(iso).toLocaleString('es',{dateStyle:'medium',timeStyle:'short'});}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ══ CALCULADORA ══ */
+function toggleCalc(){document.getElementById('calcBg').classList.toggle('open');}
+function closeBg(e){if(e.target===document.getElementById('calcBg'))toggleCalc();}
+const calc={cur:'0',prev:null,op:null,reset:false};
+function calcRender(){
+  document.getElementById('calc-val').textContent=calc.cur;
+  document.getElementById('calc-expr').textContent=calc.prev!=null?`${calc.prev} ${calc.op}`:'';
+}
+function calcNum(n){
+  if(calc.reset){calc.cur='';calc.reset=false;}
+  if(n==='.'&&calc.cur.includes('.'))return;
+  if(calc.cur==='0'&&n!=='.')calc.cur=n;
+  else calc.cur=(calc.cur||'')+n;
+  calcRender();
+}
+function calcOp(op){calc.prev=parseFloat(calc.cur);calc.op=op;calc.reset=true;calcRender();}
+function calcFn(fn){
+  let v=parseFloat(calc.cur);
+  if(fn==='clear'){calc.cur='0';calc.prev=null;calc.op=null;}
+  if(fn==='sign')calc.cur=String(-v);
+  if(fn==='percent')calc.cur=String(v/100);
+  if(fn==='sqrt')calc.cur=String(Math.sqrt(v));
+  if(fn==='eq'&&calc.prev!=null&&calc.op){
+    const a=calc.prev,b=v;
+    const ops={'+':a+b,'-':a-b,'*':a*b,'/':b!==0?a/b:'Error'};
+    calc.cur=String(ops[calc.op]);calc.prev=null;calc.op=null;
+  }
+  calc.reset=true;calcRender();
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('calcBg').classList.contains('open'))return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key>='0'&&e.key<='9')calcNum(e.key);
+  else if(e.key==='.')calcNum('.');
+  else if(e.key==='+')calcOp('+');
+  else if(e.key==='-')calcOp('-');
+  else if(e.key==='*')calcOp('*');
+  else if(e.key==='/')calcOp('/');
+  else if(e.key==='Enter'||e.key==='=')calcFn('eq');
+  else if(e.key==='Backspace'){calc.cur=calc.cur.length>1?calc.cur.slice(0,-1):'0';calcRender();}
+  else if(e.key==='Escape')toggleCalc();
+});
+
+/* ══ UTIL ══ */
+function showBox(box,html,type){box.innerHTML=html;box.className=`result-box show ${type}`;}
+
+// Init
+renderRems();
+calcRender();
+</script>
+</body>
+</html>

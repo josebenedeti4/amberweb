@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoria · AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg:       #0f0f14;
+            --card:     #18181f;
+            --border:   #2a2a38;
+            --accent:   #a259ff;
+            --accent2:  #ff6b6b;
+            --green:    #3ecf6b;
+            --yellow:   #f5c518;
+            --text:     #e8e8f0;
+            --muted:    #7a7a99;
+            --radius:   12px;
+            --radius-sm:8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Nav ── */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            height: 52px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: all .18s;
+        }
+        .nav a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+        .nav a.active { color: var(--accent); background: rgba(162,89,255,.12); }
+        .nav .spacer { flex: 1; }
+        .nav .logout { color: var(--accent2); border: 1px solid rgba(255,107,107,.25); }
+        .nav .logout:hover { background: rgba(255,107,107,.1); }
+
+        /* ── Wrap ── */
+        .wrap {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 32px 16px 64px;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .page-header p { color: var(--muted); font-size: .88rem; }
+
+        /* ── Stats bar ── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        .stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: .8rem;
+        }
+        .stat-pill .num {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-pill .lbl { color: var(--muted); }
+
+        /* ── Búsqueda ── */
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0 14px;
+            height: 38px;
+            transition: border-color .18s;
+        }
+        .search-box:focus-within { border-color: var(--accent); }
+        .search-box input {
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: .88rem;
+            width: 100%;
+        }
+        .search-box input::placeholder { color: var(--muted); }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--muted);
+            font-size: .82rem;
+            text-decoration: none;
+            transition: all .18s;
+            white-space: nowrap;
+        }
+        .btn-back:hover { color: var(--text); border-color: var(--accent); }
+
+        /* ── Lista de recuerdos ── */
+        .memory-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .memory-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            transition: border-color .18s, transform .15s;
+            animation: fadeIn .25s ease;
+        }
+        .memory-item:hover {
+            border-color: var(--accent);
+            transform: translateX(2px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .mem-index {
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(162,89,255,.12);
+            border: 1px solid rgba(162,89,255,.2);
+            border-radius: 6px;
+            padding: 2px 8px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .mem-content {
+            flex: 1;
+            font-size: .9rem;
+            line-height: 1.55;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 56px 24px;
+            color: var(--muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 16px;
+            opacity: .6;
+        }
+        .empty-state h3 {
+            font-size: 1rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .empty-state p {
+            font-size: .85rem;
+            line-height: 1.6;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        .empty-state .tip {
+            display: inline-block;
+            margin-top: 16px;
+            background: rgba(162,89,255,.08);
+            border: 1px solid rgba(162,89,255,.2);
+            border-radius: var(--radius-sm);
+            padding: 8px 16px;
+            font-size: .8rem;
+            color: var(--accent);
+        }
+
+        /* ── Sin resultados búsqueda ── */
+        .no-results {
+            text-align: center;
+            padding: 32px;
+            color: var(--muted);
+            font-size: .88rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+    <a href="/menu">🏠 Inicio</a>
+    <a href="/chat">💬 Chat</a>
+    <a href="/ia-studio">🎨 IA Studio</a>
+    <a href="/herramientas">🛠 Herramientas</a>
+    <a href="/galeria">🖼 Galería</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/configuracion">⚙️ Config</a>
+    <div class="spacer"></div>
+    {% if es_admin %}<a href="/admin" style="color:#f5c518;border:1px solid rgba(245,197,24,.25);border-radius:20px;padding:6px 12px;font-size:.85rem;text-decoration:none;">🔧 Admin</a>{% endif %}
+    <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="wrap">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>🧠 Memoria de Amber</h1>
+            <p>Todo lo que Amber recuerda sobre ti</p>
+        </div>
+        <a href="/chat" class="btn-back">💬 Ir al Chat</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-pill">
+            <span class="num">{{ total_recuerdos }}</span>
+            <span class="lbl">recuerdos guardados</span>
+        </div>
+        {% if total_recuerdos > 0 %}
+        <div class="stat-pill">
+            <span style="color:var(--green)">●</span>
+            <span class="lbl">memoria activa</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if chat|length > 0 %}
+
+    <!-- Búsqueda -->
+    <div class="search-row">
+        <div class="search-box">
+            <span style="color:var(--muted)">🔍</span>
+            <input type="text" id="search-input" placeholder="Buscar en los recuerdos…"
+                   oninput="filtrarRecuerdos(this.value)">
+        </div>
+    </div>
+
+    <!-- Lista -->
+    <div class="memory-list" id="memory-list">
+        {% for mensaje in chat %}
+        <div class="memory-item" data-text="{{ mensaje | lower }}">
+            <span class="mem-index">#{{ loop.index }}</span>
+            <div class="mem-content">{{ mensaje }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="no-results" id="no-results">
+        🔍 Ningún recuerdo coincide con tu búsqueda.
+    </div>
+
+    {% else %}
+
+    <!-- Empty state -->
+    <div class="empty-state">
+        <span class="empty-icon">🧠</span>
+        <h3>Amber aún no tiene recuerdos</h3>
+        <p>Puedes guardar información diciéndole algo a Amber en el chat.</p>
+        <span class="tip">💡 Escribe <strong>recuerda que…</strong> en el chat</span>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+function filtrarRecuerdos(q) {
+    const items   = document.querySelectorAll('.memory-item');
+    const noRes   = document.getElementById('no-results');
+    const busq    = q.trim().toLowerCase();
+    let visibles  = 0;
+
+    items.forEach(item => {
+        const texto = item.dataset.text || '';
+        const show  = !busq || texto.includes(busq);
+        item.style.display = show ? '' : 'none';
+        if (show) visibles++;
+    });
+
+    noRes.style.display = (visibles === 0 && busq) ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>

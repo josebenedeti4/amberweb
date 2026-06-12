@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración · AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg:       #0f0f14;
+            --card:     #18181f;
+            --border:   #2a2a38;
+            --accent:   #a259ff;
+            --accent2:  #ff6b6b;
+            --green:    #3ecf6b;
+            --text:     #e8e8f0;
+            --muted:    #7a7a99;
+            --radius:   12px;
+            --radius-sm:8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Nav ── */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            height: 52px;
+        }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: all .18s;
+        }
+        .nav a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+        .nav a.active { color: var(--accent); background: rgba(162,89,255,.12); }
+        .nav .spacer { flex: 1; }
+        .nav .logout { color: var(--accent2); border: 1px solid rgba(255,107,107,.25); }
+        .nav .logout:hover { background: rgba(255,107,107,.1); }
+
+        /* ── Wrap ── */
+        .cfg-wrap {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 32px 16px 56px;
+        }
+
+        /* ── Header ── */
+        .cfg-header {
+            margin-bottom: 28px;
+        }
+        .cfg-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .cfg-header p { color: var(--muted); font-size: .88rem; }
+
+        /* ── Toast éxito ── */
+        .toast-ok {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(62,207,107,.1);
+            border: 1px solid rgba(62,207,107,.35);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: .88rem;
+            color: var(--green);
+            margin-bottom: 20px;
+            animation: fadeIn .3s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+
+        /* ── Card ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: .82rem;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* ── Opciones de tarjeta (modelo, personalidad) ── */
+        .option-grid {
+            display: grid;
+            gap: 10px;
+        }
+        .option-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+        .option-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+        .opt-card {
+            position: relative;
+            cursor: pointer;
+        }
+        .opt-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0; height: 0;
+        }
+        .opt-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 10px;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all .18s;
+            text-align: center;
+        }
+        .opt-label:hover { border-color: var(--accent); }
+        .opt-card input:checked + .opt-label {
+            border-color: var(--accent);
+            background: rgba(162,89,255,.12);
+        }
+        .opt-icon { font-size: 1.5rem; }
+        .opt-name {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .opt-desc {
+            font-size: .73rem;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+        .opt-card input:checked + .opt-label .opt-name { color: var(--accent); }
+
+        /* ── Personalidad personalizada ── */
+        .field-group { margin-top: 4px; }
+        .field-group label {
+            display: block;
+            font-size: .8rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+        .field-group textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-family: inherit;
+            font-size: .88rem;
+            padding: 10px 14px;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color .18s;
+            outline: none;
+        }
+        .field-group textarea:focus { border-color: var(--accent); }
+        .field-group .char-count {
+            text-align: right;
+            font-size: .73rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── Botón guardar ── */
+        .btn-save {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--accent), #7b2fff);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: .04em;
+            transition: opacity .2s, transform .1s;
+        }
+        .btn-save:hover   { opacity: .9; }
+        .btn-save:active  { transform: scale(.98); }
+
+        /* ── Info note ── */
+        .note {
+            font-size: .78rem;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 12px;
+        }
+        .note a { color: var(--accent); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+    <a href="/menu">🏠 Inicio</a>
+    <a href="/chat">💬 Chat</a>
+    <a href="/ia-studio">🎨 IA Studio</a>
+    <a href="/herramientas">🛠 Herramientas</a>
+    <a href="/galeria">🖼 Galería</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/configuracion" class="active">⚙️ Config</a>
+    <div class="spacer"></div>
+    {% if es_admin %}<a href="/admin" style="color:#f5c518;border:1px solid rgba(245,197,24,.25);border-radius:20px;padding:6px 12px;font-size:.85rem;text-decoration:none;">🔧 Admin</a>{% endif %}
+    <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="cfg-wrap">
+
+    <div class="cfg-header">
+        <h1>⚙️ Configuración</h1>
+        <p>Personaliza cómo responde Amber contigo</p>
+    </div>
+
+    {% if ok %}
+    <div class="toast-ok">
+        ✅ Configuración guardada correctamente
+    </div>
+    {% endif %}
+
+    <form method="POST" id="cfg-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <!-- Modelo IA -->
+        <div class="card">
+            <div class="card-title">🤖 Modelo de IA</div>
+            <div class="option-grid cols-2">
+                <div class="opt-card">
+                    <input type="radio" name="modelo" id="m-gemini" value="gemini"
+                           {% if config.get('modelo','gemini') == 'gemini' %}checked{% endif %}>
+                    <label class="opt-label" for="m-gemini">
+                        <span class="opt-icon">✨</span>
+                        <span class="opt-name">Gemini</span>
+                        <span class="opt-desc">Google · más creativo y detallado</span>
+                    </label>
+                </div>
+                <div class="opt-card">
+                    <input type="radio" name="modelo" id="m-groq" value="groq"
+                           {% if config.get('modelo') == 'groq' %}checked{% endif %}>
+                    <label class="opt-label" for="m-groq">
+                        <span class="opt-icon">⚡</span>
+                        <span class="opt-name">Groq</span>
+                        <span class="opt-desc">Llama3 · más rápido y conciso</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personalidad presets -->
+        <div class="card">
+            <div class="card-title">🎭 Personalidad</div>
+            <div class="option-grid cols-3" style="margin-bottom:16px;">
+                <div class="opt-card">
+                    <input type="radio" name="preset_personalidad" id="p-amigable" value="amigable">
+                    <label class="opt-label" for="p-amigable">
+                        <span class="opt-icon">😊</span>
+                        <span class="opt-name">Amigable</span>
+                        <span class="opt-desc">Cálida y cercana</span>
+                    </label>
+                </div>
+                <div class="opt-card">
+                    <input type="radio" name="preset_personalidad" id="p-profesional" value="profesional">
+                    <label class="opt-label" for="p-profesional">
+                        <span class="opt-icon">💼</span>
+                        <span class="opt-name">Profesional</span>
+                        <span class="opt-desc">Formal y precisa</span>
+                    </label>
+                </div>
+                <div class="opt-card">
+                    <input type="radio" name="preset_personalidad" id="p-divertida" value="divertida">
+                    <label class="opt-label" for="p-divertida">
+                        <span class="opt-icon">🎉</span>
+                        <span class="opt-name">Divertida</span>
+                        <span class="opt-desc">Con humor y energía</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Texto libre -->
+            <div class="field-group">
+                <label for="personalidad">O escribe una personalidad personalizada</label>
+                <textarea id="personalidad" name="personalidad"
+                          maxlength="200"
+                          placeholder="Ej: Eres una asistente sarcástica pero útil que responde siempre con ejemplos prácticos…">{{ config.get('personalidad', '') }}</textarea>
+                <div class="char-count"><span id="char-n">0</span> / 200</div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-save">💾 Guardar cambios</button>
+        <p class="note">Los cambios aplican en el próximo mensaje del chat · <a href="/chat">Ir al chat</a></p>
+
+    </form>
+</div>
+
+<script>
+    // Contador de caracteres
+    const ta   = document.getElementById('personalidad');
+    const cn   = document.getElementById('char-n');
+    function updateCount() { cn.textContent = ta.value.length; }
+    ta.addEventListener('input', updateCount);
+    updateCount();
+
+    // Al hacer clic en preset, rellena el textarea
+    const presets = {
+        amigable:     'Eres Amber, una asistente amigable, cálida y cercana. Siempre respondes con empatía y positividad.',
+        profesional:  'Eres Amber, una asistente profesional y precisa. Respondes de forma clara, estructurada y sin adornos innecesarios.',
+        divertida:    'Eres Amber, una asistente divertida y con mucha energía. Usas humor ligero y emojis para hacer la conversación más entretenida.',
+    };
+    document.querySelectorAll('input[name="preset_personalidad"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (presets[this.value]) {
+                ta.value = presets[this.value];
+                updateCount();
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 IA Studio - AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --studio-bg:      #0f0f14;
+            --studio-card:    #18181f;
+            --studio-border:  #2a2a38;
+            --studio-accent:  #a259ff;
+            --studio-accent2: #ff6b6b;
+            --studio-green:   #3ecf6b;
+            --studio-yellow:  #f5c518;
+            --studio-cyan:    #38bdf8;
+            --studio-text:    #e8e8f0;
+            --studio-muted:   #7a7a99;
+            --radius:         12px;
+            --radius-sm:      8px;
+        }
+
+        body {
+            background: var(--studio-bg);
+            color: var(--studio-text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .studio-wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        /* ── Encabezado ── */
+        .studio-header {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+        .studio-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 6px;
+            background: linear-gradient(90deg, var(--studio-accent), var(--studio-accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .studio-header p {
+            color: var(--studio-muted);
+            margin: 0;
+            font-size: .95rem;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: var(--studio-muted);
+            text-decoration: none;
+            font-size: .88rem;
+            transition: color .2s;
+        }
+        .back-link:hover { color: var(--studio-text); }
+
+        /* ── Cards ── */
+        .card {
+            background: var(--studio-card);
+            border: 1px solid var(--studio-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .card h3 {
+            margin: 0 0 16px;
+            font-size: 1rem;
+            color: var(--studio-accent);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-weight: 600;
+        }
+
+        /* ── Zona de subida ── */
+        .upload-zone {
+            border: 2px dashed var(--studio-border);
+            border-radius: var(--radius-sm);
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            position: relative;
+        }
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--studio-accent);
+            background: rgba(162,89,255,.06);
+        }
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .upload-zone .icon { font-size: 2.4rem; margin-bottom: 8px; }
+        .upload-zone p {
+            margin: 0;
+            color: var(--studio-muted);
+            font-size: .9rem;
+        }
+        .upload-zone .filename {
+            margin-top: 10px;
+            color: var(--studio-green);
+            font-size: .88rem;
+            font-weight: 500;
+        }
+        #preview-img {
+            display: none;
+            max-width: 100%;
+            max-height: 220px;
+            margin-top: 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--studio-border);
+        }
+
+        /* ── Selector de efectos — selección múltiple ── */
+        .efectos-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .efectos-header h3 { margin: 0; }
+        .efectos-hint {
+            font-size: .72rem;
+            color: var(--studio-muted);
+            background: rgba(162,89,255,.1);
+            border: 1px solid rgba(162,89,255,.2);
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+        .efectos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        .efecto-btn {
+            background: var(--studio-bg);
+            border: 1.5px solid var(--studio-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: .82rem;
+            color: var(--studio-muted);
+            transition: all .18s;
+            user-select: none;
+            position: relative;
+        }
+        .efecto-btn:hover {
+            border-color: var(--studio-accent);
+            color: var(--studio-text);
+        }
+        .efecto-btn.selected {
+            border-color: var(--studio-accent);
+            background: rgba(162,89,255,.18);
+            color: var(--studio-accent);
+            font-weight: 600;
+        }
+        .efecto-btn .efecto-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+        .efecto-btn .order-badge {
+            position: absolute;
+            top: -6px; right: -6px;
+            background: var(--studio-accent);
+            color: #fff;
+            border-radius: 50%;
+            width: 18px; height: 18px;
+            font-size: .65rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+        .efecto-btn.selected .order-badge { display: flex; }
+
+        /* Selección activa resumen */
+        .efectos-seleccionados {
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: rgba(162,89,255,.07);
+            border: 1px solid rgba(162,89,255,.2);
+            border-radius: var(--radius-sm);
+            font-size: .82rem;
+            display: none;
+        }
+        .efectos-seleccionados.show { display: block; }
+        .efectos-seleccionados .sel-label { color: var(--studio-muted); margin-bottom: 4px; }
+        .efectos-seleccionados .sel-chain {
+            color: var(--studio-accent);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .sel-tag {
+            background: rgba(162,89,255,.15);
+            border: 1px solid rgba(162,89,255,.3);
+            border-radius: 20px;
+            padding: 2px 10px;
+        }
+        .sel-arrow { color: var(--studio-muted); }
+        .btn-clear-sel {
+            background: none;
+            border: none;
+            color: var(--studio-muted);
+            cursor: pointer;
+            font-size: .78rem;
+            margin-left: auto;
+            padding: 0;
+            transition: color .15s;
+        }
+        .btn-clear-sel:hover { color: var(--studio-accent2); }
+
+        /* ── Chat IA natural ── */
+        .chat-ia-wrap {
+            position: relative;
+        }
+        .chat-ia-input {
+            width: 100%;
+            background: var(--studio-bg);
+            border: 1.5px solid var(--studio-border);
+            border-radius: var(--radius-sm);
+            color: var(--studio-text);
+            padding: 12px 120px 12px 14px;
+            font-size: .88rem;
+            outline: none;
+            transition: border-color .2s;
+            font-family: inherit;
+            resize: none;
+            height: 56px;
+            line-height: 1.5;
+        }
+        .chat-ia-input:focus { border-color: var(--studio-accent); }
+        .chat-ia-input::placeholder { color: var(--studio-muted); }
+        .btn-ia-chat {
+            position: absolute;
+            right: 8px; top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, var(--studio-accent), #7b2fff);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: .78rem;
+            font-weight: 700;
+            padding: 7px 14px;
+            cursor: pointer;
+            transition: opacity .15s;
+            white-space: nowrap;
+        }
+        .btn-ia-chat:hover { opacity: .88; }
+        .btn-ia-chat:disabled { opacity: .5; cursor: not-allowed; }
+        .chat-ia-response {
+            margin-top: 10px;
+            padding: 12px 14px;
+            background: rgba(162,89,255,.07);
+            border: 1px solid rgba(162,89,255,.2);
+            border-radius: var(--radius-sm);
+            font-size: .85rem;
+            line-height: 1.6;
+            display: none;
+        }
+        .chat-ia-response.show { display: block; }
+        .chat-ia-response .ia-chip {
+            display: inline-block;
+            background: rgba(62,207,107,.12);
+            border: 1px solid rgba(62,207,107,.3);
+            color: var(--studio-green);
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: .75rem;
+            font-weight: 700;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+        .chat-ia-response .ia-explain { color: var(--studio-muted); margin-top: 6px; font-size: .8rem; }
+
+        /* ── Botón procesar ── */
+        .btn-procesar {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--studio-accent), #7b2fff);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: .04em;
+            transition: opacity .2s, transform .1s;
+            margin-top: 4px;
+        }
+        .btn-procesar:hover { opacity: .9; }
+        .btn-procesar:active { transform: scale(.98); }
+        .btn-procesar:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* ── Alerta de error ── */
+        .alerta-error {
+            background: rgba(255,107,107,.1);
+            border: 1px solid var(--studio-accent2);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            color: #ff9a9a;
+            margin-bottom: 20px;
+            font-size: .92rem;
+        }
+
+        /* ── Resultado ── */
+        .resultado-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 560px) {
+            .resultado-grid { grid-template-columns: 1fr; }
+        }
+        .resultado-img-wrap {
+            background: var(--studio-bg);
+            border: 1px solid var(--studio-border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+        .resultado-img-wrap .img-label {
+            font-size: .75rem;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            color: var(--studio-muted);
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--studio-border);
+        }
+        .resultado-img-wrap img {
+            width: 100%;
+            display: block;
+        }
+        .resultado-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .meta-tag {
+            background: rgba(162,89,255,.12);
+            border: 1px solid rgba(162,89,255,.3);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: .8rem;
+            color: var(--studio-accent);
+        }
+        .btn-descargar {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 10px 24px;
+            background: var(--studio-green);
+            color: #0f0f14;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-size: .9rem;
+            transition: opacity .2s;
+        }
+        .btn-descargar:hover { opacity: .85; }
+
+        /* ── Loading overlay ── */
+        #loading {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.65);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        #loading.show { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid var(--studio-border);
+            border-top-color: var(--studio-accent);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading p { color: var(--studio-text); font-size: .95rem; }
+        #loading .loading-chain {
+            font-size: .8rem;
+            color: var(--studio-muted);
+            max-width: 300px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading">
+    <div class="spinner"></div>
+    <p id="loading-msg">Procesando imagen…</p>
+    <div class="loading-chain" id="loading-chain"></div>
+</div>
+
+<div class="studio-wrap">
+
+    <a href="/herramientas" class="back-link">← Volver a Herramientas</a>
+
+    <div class="studio-header">
+        <h1>🎨 IA Studio</h1>
+        <p>Edición inteligente de imágenes · AmberWeb</p>
+    </div>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="alerta-error">{{ error }}</div>
+    {% endif %}
+
+    <!-- Resultado -->
+    {% if resultado %}
+    <div class="card">
+        <h3>✅ Resultado — {{ resultado.efecto }}</h3>
+        <div class="resultado-grid">
+            <div class="resultado-img-wrap">
+                <div class="img-label">Original</div>
+                <img src="{{ resultado.original }}" alt="Original" loading="lazy">
+            </div>
+            <div class="resultado-img-wrap">
+                <div class="img-label">Editada · {{ resultado.efecto }}</div>
+                <img src="{{ resultado.url }}" alt="Resultado" loading="lazy">
+            </div>
+        </div>
+        <div class="resultado-meta">
+            <span class="meta-tag">Efecto: {{ resultado.efecto }}</span>
+            <span class="meta-tag">Guardada en galería</span>
+        </div>
+        <a href="{{ resultado.url }}" download="{{ resultado.nombre }}" class="btn-descargar">
+            💾 Descargar imagen
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Formulario -->
+    <form method="POST" enctype="multipart/form-data" id="studio-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <!-- Efectos seleccionados (puede ser lista separada por coma para múltiples) -->
+        <input type="hidden" name="efecto" id="efecto-value" value="original">
+
+        <!-- Subir imagen -->
+        <div class="card">
+            <h3>📤 Imagen</h3>
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" name="imagen" id="file-input" accept="image/*" required>
+                <div class="icon">🖼️</div>
+                <p>Haz clic o arrastra una imagen aquí</p>
+                <p style="font-size:.78rem;margin-top:4px;">PNG, JPG, WEBP · máx 5 MB</p>
+                <div class="filename" id="file-name"></div>
+            </div>
+            <img id="preview-img" alt="Vista previa">
+        </div>
+
+        <!-- Selector de efectos — MULTISELECCIÓN -->
+        <div class="card">
+            <div class="efectos-header">
+                <h3 style="margin:0">🪄 Efectos</h3>
+                <span class="efectos-hint">Selecciona uno o varios — se aplican en cadena</span>
+            </div>
+
+            <div class="efectos-grid" id="efectos-grid">
+                {% set iconos = {
+                    'original':     '🔄',
+                    'quitar_fondo': '🔮',
+                    'youtube':      '▶️',
+                    'anime':        '✨',
+                    'boceto':       '✏️',
+                    'vintage':      '📷',
+                    'hdr':          '🌟',
+                    'brillo':       '☀️',
+                    'byn':          '🖤',
+                    'invertir':     '🔃',
+                    'nitidez':      '🔍',
+                    'blur':         '🌫️',
+                    'espejo':       '🪞'
+                } %}
+                {% for key, label in efectos.items() %}
+                <div class="efecto-btn"
+                     data-value="{{ key }}"
+                     onclick="toggleEfecto(this)">
+                    <span class="efecto-icon">{{ iconos.get(key, '🎨') }}</span>
+                    {{ label }}
+                    <span class="order-badge" id="badge-{{ key }}">1</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Resumen de efectos seleccionados -->
+            <div class="efectos-seleccionados" id="efectos-seleccionados">
+                <div class="sel-label" style="display:flex;align-items:center;justify-content:space-between">
+                    <span>Cadena de efectos:</span>
+                    <button type="button" class="btn-clear-sel" onclick="limpiarEfectos()">✕ Limpiar</button>
+                </div>
+                <div class="sel-chain" id="sel-chain"></div>
+            </div>
+        </div>
+
+        <!-- Chat IA — describe lo que quieres -->
+        <div class="card">
+            <h3>🤖 Describe con IA</h3>
+            <p style="font-size:.8rem;color:var(--studio-muted);margin-bottom:14px">
+                Dile a la IA qué quieres lograr con la imagen y ella seleccionará los efectos por ti.
+            </p>
+            <div class="chat-ia-wrap">
+                <textarea
+                    class="chat-ia-input"
+                    id="chat-ia-input"
+                    placeholder='Ej: "hazla más dramática con contraste alto y sin fondo" o "aplica estilo anime vintage"'></textarea>
+                <button type="button" class="btn-ia-chat" id="btn-ia" onclick="interpretarIA()">
+                    ✨ Interpretar
+                </button>
+            </div>
+            <div class="chat-ia-response" id="chat-ia-response"></div>
+        </div>
+
+        <button type="submit" class="btn-procesar" id="btn-procesar">
+            🚀 Procesar imagen
+        </button>
+    </form>
+
+</div>
+
+<script>
+/* ════════════════════════════════════
+   MULTISELECCIÓN DE EFECTOS
+════════════════════════════════════ */
+let efectosSeleccionados = []; // array ordenado de keys
+
+function toggleEfecto(el) {
+    const val = el.dataset.value;
+
+    // Si es 'original', comportamiento especial: limpiar todo y seleccionar solo este
+    if (val === 'original') {
+        efectosSeleccionados = ['original'];
+    } else {
+        // Deseleccionar 'original' si estaba
+        efectosSeleccionados = efectosSeleccionados.filter(e => e !== 'original');
+        document.querySelector('[data-value="original"]')?.classList.remove('selected');
+
+        if (efectosSeleccionados.includes(val)) {
+            // Deseleccionar
+            efectosSeleccionados = efectosSeleccionados.filter(e => e !== val);
+        } else {
+            efectosSeleccionados.push(val);
+        }
+    }
+
+    actualizarUIEfectos();
+}
+
+function actualizarUIEfectos() {
+    // Actualizar clases de botones y badges de orden
+    document.querySelectorAll('.efecto-btn').forEach(btn => {
+        const val = btn.dataset.value;
+        const idx = efectosSeleccionados.indexOf(val);
+        const badge = btn.querySelector('.order-badge');
+
+        if (idx >= 0) {
+            btn.classList.add('selected');
+            if (badge) {
+                badge.textContent = idx + 1;
+                badge.style.display = 'flex';
+            }
+        } else {
+            btn.classList.remove('selected');
+            if (badge) badge.style.display = 'none';
+        }
+    });
+
+    // Actualizar resumen
+    const resumen = document.getElementById('efectos-seleccionados');
+    const chain   = document.getElementById('sel-chain');
+
+    if (!efectosSeleccionados.length) {
+        resumen.classList.remove('show');
+        chain.innerHTML = '';
+    } else {
+        resumen.classList.add('show');
+        chain.innerHTML = efectosSeleccionados.map((e, i) => {
+            const label = document.querySelector(`[data-value="${e}"]`)?.textContent?.trim().replace(/\d$/, '').trim() || e;
+            return `${i > 0 ? '<span class="sel-arrow">→</span>' : ''}<span class="sel-tag">${label}</span>`;
+        }).join('');
+    }
+
+    // Actualizar hidden input (comma-separated para el backend)
+    document.getElementById('efecto-value').value =
+        efectosSeleccionados.length ? efectosSeleccionados.join(',') : 'original';
+}
+
+function limpiarEfectos() {
+    efectosSeleccionados = [];
+    actualizarUIEfectos();
+}
+
+
+/* ════════════════════════════════════
+   CHAT IA — INTERPRETA DESCRIPCIÓN
+════════════════════════════════════ */
+const EFECTOS_DISPONIBLES = {
+    'original':     'Imagen original sin cambios',
+    'quitar_fondo': 'Quitar fondo / fondo transparente',
+    'youtube':      'Miniatura estilo YouTube / thumbnails llamativos',
+    'anime':        'Estilo anime / dibujo animado japonés',
+    'boceto':       'Convertir a boceto / dibujo a lápiz / sketch',
+    'vintage':      'Efecto vintage / retro / película fotográfica',
+    'hdr':          'HDR / alto rango dinámico / colores intensos',
+    'brillo':       'Aumentar brillo / iluminar',
+    'byn':          'Blanco y negro / escala de grises',
+    'invertir':     'Invertir colores / negativo fotográfico',
+    'nitidez':      'Aumentar nitidez / sharpening / definición',
+    'blur':         'Desenfocar / efecto blur / suavizar',
+    'espejo':       'Efecto espejo / voltear horizontalmente',
+};
+
+async function interpretarIA() {
+    const texto   = document.getElementById('chat-ia-input').value.trim();
+    const respDiv = document.getElementById('chat-ia-response');
+    const btn     = document.getElementById('btn-ia');
+
+    if (!texto) return;
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Analizando…';
+    respDiv.className = 'chat-ia-response show';
+    respDiv.innerHTML = '<span style="color:var(--studio-muted)">🤖 Interpretando tu descripción…</span>';
+
+    const prompt = `Eres un asistente de edición de imágenes. El usuario describe lo que quiere hacer con una imagen.
+Tu tarea es seleccionar los efectos más apropiados de esta lista (puedes elegir varios, en el orden que tengan sentido):
+
+${Object.entries(EFECTOS_DISPONIBLES).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
+
+Descripción del usuario: "${texto}"
+
+Responde ÚNICAMENTE en JSON con este formato exacto, sin texto adicional ni markdown:
+{
+  "efectos": ["efecto1", "efecto2"],
+  "explicacion": "Breve explicación de por qué elegiste estos efectos (1-2 líneas)"
+}
+
+Solo usa claves que existen en la lista. Máximo 4 efectos. Si no hay una correspondencia clara usa ["original"].`;
+
+    try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: 'claude-sonnet-4-20250514',
+                max_tokens: 400,
+                messages: [{ role: 'user', content: prompt }],
+            }),
+        });
+
+        const data  = await resp.json();
+        const raw   = data.content?.[0]?.text || '';
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+
+        const efectos     = parsed.efectos || [];
+        const explicacion = parsed.explicacion || '';
+
+        // Aplicar efectos
+        if (efectos.length) {
+            efectosSeleccionados = efectos.filter(e => EFECTOS_DISPONIBLES[e]);
+            actualizarUIEfectos();
+        }
+
+        // Mostrar respuesta
+        const chips = efectosSeleccionados.map(e =>
+            `<span class="ia-chip">${EFECTOS_DISPONIBLES[e] ? e : e}</span>`
+        ).join('');
+
+        respDiv.innerHTML = `
+            <div style="margin-bottom:8px;font-size:.8rem;color:var(--studio-muted)">🤖 IA aplicó estos efectos:</div>
+            <div>${chips}</div>
+            ${explicacion ? `<div class="ia-explain">💬 ${explicacion}</div>` : ''}
+        `;
+
+    } catch(e) {
+        respDiv.innerHTML = '<span style="color:#ff9a9a">❌ No se pudo interpretar. Intenta de nuevo o selecciona efectos manualmente.</span>';
+    }
+
+    btn.disabled = false;
+    btn.textContent = '✨ Interpretar';
+}
+
+// Enter en el chat IA
+document.getElementById('chat-ia-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        interpretarIA();
+    }
+});
+
+
+/* ════════════════════════════════════
+   PREVIEW DE IMAGEN
+════════════════════════════════════ */
+const fileInput  = document.getElementById('file-input');
+const previewImg = document.getElementById('preview-img');
+const fileLabel  = document.getElementById('file-name');
+
+fileInput.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    fileLabel.textContent = file.name;
+    const url = URL.createObjectURL(file);
+    previewImg.src = url;
+    previewImg.style.display = 'block';
+});
+
+// Drag & drop
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop',      e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) {
+        fileInput.files = e.dataTransfer.files;
+        fileInput.dispatchEvent(new Event('change'));
+    }
+});
+
+
+/* ════════════════════════════════════
+   LOADING AL ENVIAR
+════════════════════════════════════ */
+document.getElementById('studio-form').addEventListener('submit', function() {
+    const chain = efectosSeleccionados.length ? efectosSeleccionados.join(' → ') : 'original';
+    document.getElementById('loading-msg').textContent = 'Procesando imagen…';
+    document.getElementById('loading-chain').textContent = chain;
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('btn-procesar').disabled = true;
+});
+
+
+/* ════════════════════════════════════
+   INIT — seleccionar "original" por defecto
+════════════════════════════════════ */
+efectosSeleccionados = ['original'];
+actualizarUIEfectos();
+</script>
+</body>
+</html>

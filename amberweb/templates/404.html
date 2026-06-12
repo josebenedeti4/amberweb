@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 · AmberWeb</title>
+    <style>
+        :root{--bg:#0f0f14;--card:#18181f;--border:#2a2a38;--accent:#a259ff;--accent2:#ff6b6b;--text:#e8e8f0;--muted:#7a7a99}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+        body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 30% 30%,rgba(162,89,255,.07) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 70% 70%,rgba(255,107,107,.05) 0%,transparent 70%);pointer-events:none}
+        .wrap{text-align:center;position:relative;z-index:1}
+        .code{font-size:7rem;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:8px}
+        .icon{font-size:3rem;margin-bottom:16px;display:block}
+        h2{font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:8px}
+        p{color:var(--muted);font-size:.95rem;margin-bottom:32px}
+        .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+        .btn{padding:12px 24px;border-radius:10px;font-size:.9rem;font-weight:700;text-decoration:none;transition:all .18s}
+        .btn-primary{background:linear-gradient(90deg,var(--accent),#7b2fff);color:#fff}
+        .btn-primary:hover{opacity:.88}
+        .btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+        .btn-ghost:hover{border-color:var(--accent);color:var(--text)}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <span class="icon">🤖</span>
+    <div class="code">404</div>
+    <h2>Página no encontrada</h2>
+    <p>Amber buscó por todas partes y no encontró lo que pediste.</p>
+    <div class="btns">
+        <a href="/menu" class="btn btn-primary">🏠 Volver al inicio</a>
+        <a href="/chat" class="btn btn-ghost">💬 Hablar con Amber</a>
+    </div>
+</div>
+</body>
+</html>

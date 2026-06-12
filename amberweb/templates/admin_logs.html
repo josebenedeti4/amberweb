@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logs · Admin · AmberWeb</title>
+<style>
+:root{--bg:#0f0f14;--card:#18181f;--border:#2a2a38;--accent:#a259ff;--accent2:#ff6b6b;--green:#3ecf6b;--yellow:#f5c518;--text:#e8e8f0;--muted:#7a7a99;--radius:12px;--radius-sm:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+.nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:4px;overflow-x:auto;height:52px;position:sticky;top:0;z-index:50}
+.nav a{text-decoration:none;color:var(--muted);font-size:.85rem;padding:6px 12px;border-radius:20px;white-space:nowrap;transition:all .18s}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.nav a.active{color:var(--yellow);background:rgba(245,197,24,.12)}
+.nav .spacer{flex:1}
+.nav .logout{color:var(--accent2);border:1px solid rgba(255,107,107,.25)}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 16px 64px}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:.85rem;margin-bottom:20px;transition:color .15s}
+.back-link:hover{color:var(--accent)}
+h1{font-size:1.4rem;font-weight:700;background:linear-gradient(90deg,var(--yellow),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+p.sub{color:var(--muted);font-size:.88rem;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.card-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--yellow);font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.search-bar{display:flex;gap:8px;margin-bottom:14px}
+.search-bar input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:.85rem;padding:8px 14px;outline:none;transition:border-color .18s}
+.search-bar input:focus{border-color:var(--yellow)}
+.logs-wrap{font-family:'Courier New',monospace;font-size:.72rem;line-height:1.7;max-height:70vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.log-line{padding:3px 8px;border-radius:4px;margin-bottom:1px;word-break:break-all}
+.log-line:hover{background:rgba(255,255,255,.03)}
+.log-line.err{color:#ff9a9a;background:rgba(255,107,107,.05)}
+.log-line.warn{color:var(--yellow);background:rgba(245,197,24,.04)}
+.log-line.info{color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:32px;font-size:.9rem}
+.filter-btns{display:flex;gap:6px}
+.fbtn{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--muted);transition:all .15s}
+.fbtn.active,.fbtn:hover{border-color:var(--yellow);color:var(--yellow);background:rgba(245,197,24,.08)}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/admin">🔧 Admin</a>
+  <a href="/admin/config">⚙️ Config</a>
+  <a href="/admin/logs" class="active">📋 Logs</a>
+  <div class="spacer"></div>
+  <a href="/menu">🏠 Menú</a>
+  <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<div class="wrap">
+  <a href="/admin" class="back-link">← Volver al panel</a>
+  <h1>📋 Logs del sistema</h1>
+  <p class="sub">Últimos {{ logs|length }} registros de errores — amber_errors.log</p>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Registros</span>
+      <div class="filter-btns">
+        <button class="fbtn active" onclick="filtrar('todos',this)">Todos</button>
+        <button class="fbtn" onclick="filtrar('error',this)">Solo errores</button>
+        <button class="fbtn" onclick="filtrar('warn',this)">Warnings</button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="log-search" placeholder="🔍 Buscar en los logs…" oninput="buscarLog(this.value)">
+    </div>
+    <div class="logs-wrap" id="logs-wrap">
+      {% if logs %}
+        {% for line in logs %}
+        <div class="log-line {% if 'ERROR' in line %}err{% elif 'WARNING' in line or '⚠️' in line %}warn{% else %}info{% endif %}"
+             data-text="{{ line|lower }}">{{ line }}</div>
+        {% endfor %}
+      {% else %}
+        <div class="empty">🎉 Sin errores registrados — el sistema funciona perfecto</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+function filtrar(tipo, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.log-line').forEach(l => {
+    if (tipo === 'todos') { l.style.display = ''; return; }
+    if (tipo === 'error') { l.style.display = l.classList.contains('err') ? '' : 'none'; return; }
+    if (tipo === 'warn')  { l.style.display = l.classList.contains('warn') ? '' : 'none'; return; }
+  });
+}
+function buscarLog(q) {
+  const busq = q.trim().toLowerCase();
+  document.querySelectorAll('.log-line').forEach(l => {
+    l.style.display = (!busq || (l.dataset.text||'').includes(busq)) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

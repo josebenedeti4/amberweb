@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio · AmberWeb</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --bg:       #0f0f14;
+            --card:     #18181f;
+            --border:   #2a2a38;
+            --accent:   #a259ff;
+            --accent2:  #ff6b6b;
+            --green:    #3ecf6b;
+            --text:     #e8e8f0;
+            --muted:    #7a7a99;
+            --radius:   12px;
+            --radius-sm:8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Nav ── */
+        .nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            height: 52px;
+            flex-shrink: 0;
+        }
+        .nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: .85rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+            transition: all .18s;
+        }
+        .nav a:hover  { color: var(--text); background: rgba(255,255,255,.06); }
+        .nav a.active { color: var(--accent); background: rgba(162,89,255,.12); }
+        .nav .spacer  { flex: 1; }
+        .nav .logout  { color: var(--accent2); border: 1px solid rgba(255,107,107,.25); }
+        .nav .logout:hover { background: rgba(255,107,107,.1); }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 52px 24px 36px;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--green);
+            background: rgba(62,207,107,.1);
+            border: 1px solid rgba(62,207,107,.25);
+            border-radius: 20px;
+            padding: 4px 12px;
+            margin-bottom: 20px;
+            letter-spacing: .04em;
+        }
+        .hero-badge::before {
+            content: '';
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: .35; }
+        }
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            line-height: 1.15;
+        }
+        .hero p {
+            color: var(--muted);
+            font-size: .95rem;
+            max-width: 360px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .hero-user {
+            margin-top: 6px;
+            color: var(--text);
+            font-size: .88rem;
+        }
+        .hero-user span { color: var(--accent); font-weight: 600; }
+
+        /* ── Grid de opciones ── */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 16px 56px;
+            width: 100%;
+        }
+
+        .menu-card {
+            text-decoration: none;
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color .18s, transform .15s, background .18s;
+            cursor: pointer;
+        }
+        .menu-card:hover {
+            border-color: var(--accent);
+            background: rgba(162,89,255,.07);
+            transform: translateY(-2px);
+        }
+        .menu-card:active { transform: translateY(0); }
+
+        .menu-icon { font-size: 1.8rem; }
+        .menu-name {
+            font-size: .95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .menu-desc {
+            font-size: .78rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* Tarjeta de salir — tono diferente */
+        .menu-card.danger {
+            border-color: rgba(255,107,107,.2);
+        }
+        .menu-card.danger:hover {
+            border-color: var(--accent2);
+            background: rgba(255,107,107,.07);
+        }
+        .menu-card.danger .menu-name { color: var(--accent2); }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+    <a href="/menu" class="active">🏠 Inicio</a>
+    <a href="/chat">💬 Chat</a>
+    <a href="/ia-studio">🎨 IA Studio</a>
+    <a href="/herramientas">🛠 Herramientas</a>
+    <a href="/galeria">🖼 Galería</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/configuracion">⚙️ Config</a>
+    <div class="spacer"></div>
+    {% if es_admin %}<a href="/admin" style="color:#f5c518;border:1px solid rgba(245,197,24,.25);border-radius:20px;padding:6px 12px;font-size:.85rem;text-decoration:none;">🔧 Admin</a>{% endif %}
+    <a href="/logout" class="logout">🚪 Salir</a>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-badge">Amber IA · en línea</div>
+    <h1>AmberWeb</h1>
+    <p>Tu asistente personal. Conversación, imágenes, herramientas — todo en un lugar.</p>
+    <p class="hero-user">Hola, <span>{{ usuario }}</span> 👋</p>
+</div>
+
+<!-- Cards -->
+<div class="menu-grid">
+
+    <a href="/chat" class="menu-card">
+        <span class="menu-icon">💬</span>
+        <span class="menu-name">Chat</span>
+        <span class="menu-desc">Habla con Amber. Preguntas, ideas, código — lo que necesites.</span>
+    </a>
+
+    <a href="/ia-studio" class="menu-card">
+        <span class="menu-icon">🎨</span>
+        <span class="menu-name">IA Studio</span>
+        <span class="menu-desc">Edita imágenes con efectos de IA: quita fondos, bocetos, HDR y más.</span>
+    </a>
+
+    <a href="/herramientas" class="menu-card">
+        <span class="menu-icon">🛠</span>
+        <span class="menu-name">Herramientas</span>
+        <span class="menu-desc">Utilidades rápidas para potenciar tu flujo de trabajo.</span>
+    </a>
+
+    <a href="/galeria" class="menu-card">
+        <span class="menu-icon">🖼</span>
+        <span class="menu-name">Galería</span>
+        <span class="menu-desc">Todas tus imágenes editadas y originales en un solo lugar.</span>
+    </a>
+
+    <a href="/dashboard" class="menu-card">
+        <span class="menu-icon">📊</span>
+        <span class="menu-name">Dashboard</span>
+        <span class="menu-desc">Estadísticas de uso, recuerdos guardados y estado del sistema.</span>
+    </a>
+
+    <a href="/configuracion" class="menu-card">
+        <span class="menu-icon">⚙️</span>
+        <span class="menu-name">Configuración</span>
+        <span class="menu-desc">Cambia el modelo de IA y la personalidad de Amber.</span>
+    </a>
+
+    <a href="/perfil" class="menu-card">
+        <span class="menu-icon">👤</span>
+        <span class="menu-name">Perfil</span>
+        <span class="menu-desc">Información de tu cuenta y estado del sistema.</span>
+    </a>
+
+    <a href="/logout" class="menu-card danger">
+        <span class="menu-icon">🚪</span>
+        <span class="menu-name">Salir</span>
+        <span class="menu-desc">Cerrar sesión en este dispositivo.</span>
+    </a>
+
+</div>
+
+</body>
+</html>
